@@ -35,13 +35,16 @@ public class LoginScreen extends Screen {
             nav.go(new DashboardScreen(nav, session, auth));
         }));
 
+        Button registerButton = new Button("Register");
+        registerButton.setOnAction(e -> nav.go(new RegisterScreen(nav, auth, session)));
+
         GridPane form = new GridPane();
         form.setHgap(10);
         form.setVgap(10);
         form.addRow(0, new Label("Email or ID"), emailOrIdField);
         form.addRow(1, new Label("Password"), passwordField);
 
-        VBox root = new VBox(12, new Label("GigVerse Login"), form, loginButton);
+        VBox root = new VBox(12, new Label("GigVerse Login"), form, loginButton, registerButton);
         root.setPadding(new Insets(20));
         return root;
     }
