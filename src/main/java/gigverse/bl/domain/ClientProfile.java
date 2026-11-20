@@ -1,5 +1,10 @@
 package gigverse.bl.domain;
 
+import gigverse.bl.dto.GigData;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Set;
 import java.util.UUID;
 
 public class ClientProfile extends Profile {
@@ -24,6 +29,26 @@ public class ClientProfile extends Profile {
 
     public static ClientProfile restore(UUID userId, String universityId, double averageRating, int ratingCount, int cancellationCount) {
         return new ClientProfile(userId, universityId, averageRating, ratingCount, cancellationCount);
+    }
+
+    public Gig postGig(GigData data, Set<Skill> requiredSkills, Clock clock, int expiryDays) {
+        LocalDateTime posted = LocalDateTime.now(clock);
+        LocalDateTime expiry = posted.plusDays(expiryDays);
+        return new Gig(
+                null,
+                this,
+                universityId,
+                data.title(),
+                data.description(),
+                data.category(),
+                data.budgetMin(),
+                data.budgetMax(),
+                data.deadline(),
+                posted,
+                expiry,
+                GigStatus.OPEN,
+                requiredSkills
+        );
     }
 
     public void recordCancellation() {
