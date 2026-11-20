@@ -35,13 +35,19 @@ public class DashboardScreen extends Screen {
         Button reviewBidsButton = new Button("Review Bids");
         reviewBidsButton.setOnAction(e -> nav.go(new BidsReviewScreen(nav, config)));
 
+        Button contractButton = new Button("Contract");
+        contractButton.setOnAction(e -> nav.go(new ContractScreen(nav, config)));
+
+        Button milestonesButton = new Button("Milestones");
+        milestonesButton.setOnAction(e -> nav.go(new MilestonesScreen(nav, config)));
+
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
             config.session().end();
             nav.go(new LoginScreen(nav, config));
         }));
 
-        VBox root = new VBox(12, title, hint, profileButton, postGigButton, browseGigsButton, reviewBidsButton, logoutButton);
+        VBox root = new VBox(12, title, hint, profileButton, postGigButton, browseGigsButton, reviewBidsButton, contractButton, milestonesButton, logoutButton);
         root.setPadding(new Insets(20));
         return root;
     }
