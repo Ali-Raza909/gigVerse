@@ -26,13 +26,16 @@ public class DashboardScreen extends Screen {
         Button profileButton = new Button("Profile / Portfolio");
         profileButton.setOnAction(e -> nav.go(new ProfileScreen(nav, config)));
 
+        Button postGigButton = new Button("Post Gig");
+        postGigButton.setOnAction(e -> nav.go(new PostGigScreen(nav, config)));
+
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
             config.session().end();
             nav.go(new LoginScreen(nav, config));
         }));
 
-        VBox root = new VBox(12, title, hint, profileButton, logoutButton);
+        VBox root = new VBox(12, title, hint, profileButton, postGigButton, logoutButton);
         root.setPadding(new Insets(20));
         return root;
     }
