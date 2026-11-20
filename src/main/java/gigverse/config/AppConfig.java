@@ -5,6 +5,7 @@ import gigverse.bl.controller.BidController;
 import gigverse.bl.controller.ContractController;
 import gigverse.bl.controller.GigController;
 import gigverse.bl.controller.PaymentController;
+import gigverse.bl.controller.ProfileController;
 import gigverse.bl.controller.ReviewController;
 import gigverse.bl.repository.ContractRepository;
 import gigverse.bl.repository.GigRepository;
@@ -30,6 +31,7 @@ import java.util.Properties;
 public final class AppConfig {
 
     private final AuthController authController;
+    private final ProfileController profileController;
     private final GigController gigController;
     private final BidController bidController;
     private final ContractController contractController;
@@ -38,6 +40,7 @@ public final class AppConfig {
     private final SessionContext sessionContext;
 
     private AppConfig(AuthController authController,
+                      ProfileController profileController,
                       GigController gigController,
                       BidController bidController,
                       ContractController contractController,
@@ -45,6 +48,7 @@ public final class AppConfig {
                       ReviewController reviewController,
                       SessionContext sessionContext) {
         this.authController = authController;
+        this.profileController = profileController;
         this.gigController = gigController;
         this.bidController = bidController;
         this.contractController = contractController;
@@ -84,17 +88,22 @@ public final class AppConfig {
                 clock,
                 db
         );
+        ProfileController profileController = new ProfileController(session, students, clock);
         GigController gigController = new GigController(session, students, gigs, clock, expiryDays);
         BidController bidController = new BidController(session, students, gigs, contracts, db, clock);
         ContractController contractController = new ContractController(session, contracts, db, clock, milestoneMinDays);
         PaymentController paymentController = new PaymentController(session, contracts, paymentGateway, clock, db);
         ReviewController reviewController = new ReviewController(session, contracts, reviews, clock, db);
 
-        return new AppConfig(auth, gigController, bidController, contractController, paymentController, reviewController, session);
+        return new AppConfig(auth, profileController, gigController, bidController, contractController, paymentController, reviewController, session);
     }
 
     public AuthController auth() {
         return authController;
+    }
+
+    public ProfileController profile() {
+        return profileController;
     }
 
     public GigController gigs() {
