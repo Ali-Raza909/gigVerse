@@ -13,7 +13,7 @@ public class App extends Application {
     public void start(Stage stage) {
         AppConfig config = AppConfig.load();
         Navigator nav = new Navigator();
-        nav.go(new LoginScreen(nav, config.auth()));
+        nav.go(new LoginScreen(nav, config.auth(), config.session()));
 
         Scene scene = new Scene(nav.root(), 1100, 720);
         stage.setTitle("GigVerse");

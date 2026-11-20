@@ -1,6 +1,7 @@
 package gigverse.ui.screens;
 
 import gigverse.bl.controller.AuthController;
+import gigverse.bl.security.SessionContext;
 import gigverse.ui.Navigator;
 import gigverse.ui.Screen;
 import javafx.geometry.Insets;
@@ -15,10 +16,12 @@ import javafx.scene.layout.VBox;
 public class LoginScreen extends Screen {
 
     private final AuthController auth;
+    private final SessionContext session;
 
-    public LoginScreen(Navigator nav, AuthController auth) {
+    public LoginScreen(Navigator nav, AuthController auth, SessionContext session) {
         super(nav);
         this.auth = auth;
+        this.session = session;
     }
 
     @Override
@@ -27,7 +30,10 @@ public class LoginScreen extends Screen {
         PasswordField passwordField = new PasswordField();
 
         Button loginButton = new Button("Login");
-        loginButton.setOnAction(e -> run(() -> auth.login(emailOrIdField.getText(), passwordField.getText())));
+        loginButton.setOnAction(e -> run(() -> {
+            auth.login(emailOrIdField.getText(), passwordField.getText());
+            nav.go(new DashboardScreen(nav, session, auth));
+        }));
 
         GridPane form = new GridPane();
         form.setHgap(10);

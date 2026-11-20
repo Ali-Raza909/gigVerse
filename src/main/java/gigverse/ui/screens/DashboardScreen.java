@@ -26,7 +26,7 @@ public class DashboardScreen extends Screen {
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
             session.end();
-            nav.go(new LoginScreen(nav, auth));
+            nav.go(new LoginScreen(nav, auth, session));
         }));
 
         VBox root = new VBox(12, new Label("GigVerse Dashboard"), logoutButton);
