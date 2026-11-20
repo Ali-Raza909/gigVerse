@@ -14,6 +14,7 @@ public final class DataSeeder {
         db.withConnection(connection -> {
             seedUniversities(connection);
             seedEnrollmentFeed(connection);
+            seedSkills(connection);
             return null;
         });
     }
@@ -40,6 +41,26 @@ public final class DataSeeder {
         seedEnrollment(connection, "NUST", "CS-001", "alice@nust.edu.pk", semesterEnd, 1);
         seedEnrollment(connection, "NUST", "CS-002", "bob@nust.edu.pk", semesterEnd, 1);
         seedEnrollment(connection, "FAST", "SE-001", "charlie@nu.edu.pk", semesterEnd, 1);
+    }
+
+    private static void seedSkills(java.sql.Connection connection) throws SQLException {
+        seedSkill(connection, "Java");
+        seedSkill(connection, "JavaFX");
+        seedSkill(connection, "SQL");
+        seedSkill(connection, "Python");
+        seedSkill(connection, "Web Development");
+        seedSkill(connection, "Graphic Design");
+    }
+
+    private static void seedSkill(java.sql.Connection connection, String name) throws SQLException {
+        String sql = "MERGE INTO skills s "
+                + "USING (SELECT ? name FROM dual) src "
+                + "ON (UPPER(s.name) = UPPER(src.name)) "
+                + "WHEN NOT MATCHED THEN INSERT (name) VALUES (src.name)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.executeUpdate();
+        }
     }
 
     private static void seedEnrollment(java.sql.Connection connection,

@@ -47,13 +47,16 @@ public class DashboardScreen extends Screen {
         Button paymentButton = new Button("Payments");
         paymentButton.setOnAction(e -> nav.go(new PaymentScreen(nav, config)));
 
+        Button reviewButton = new Button("Submit Review");
+        reviewButton.setOnAction(e -> nav.go(new ReviewScreen(nav, config)));
+
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
             config.session().end();
             nav.go(new LoginScreen(nav, config));
         }));
 
-        VBox root = new VBox(12, title, hint, profileButton, postGigButton, browseGigsButton, reviewBidsButton, contractButton, milestonesButton, submitWorkButton, paymentButton, logoutButton);
+        VBox root = new VBox(12, title, hint, profileButton, postGigButton, browseGigsButton, reviewBidsButton, contractButton, milestonesButton, submitWorkButton, paymentButton, reviewButton, logoutButton);
         root.setPadding(new Insets(20));
         return root;
     }

@@ -2,6 +2,7 @@ package gigverse.ui;
 
 import gigverse.bl.exception.GigVerseException;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 
 public abstract class Screen {
 
@@ -27,6 +28,13 @@ public abstract class Screen {
             action.run();
         } catch (GigVerseException e) {
             ErrorHandler.show(e);
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("GigVerse");
+            alert.setHeaderText(null);
+            String message = e.getMessage();
+            alert.setContentText(message == null || message.isBlank() ? "Unexpected error." : message);
+            alert.showAndWait();
         }
     }
 }
