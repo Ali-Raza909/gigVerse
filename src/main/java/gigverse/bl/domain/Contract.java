@@ -18,7 +18,7 @@ import java.util.UUID;
 
 public class Contract {
 
-    private final Long contractId;
+    private Long contractId;
     private final Bid bid;
     private final ClientProfile client;
     private final FreelancerProfile freelancer;
@@ -194,6 +194,12 @@ public class Contract {
 
     public boolean isCompleted() {
         return status == ContractStatus.COMPLETED;
+    }
+
+    public void assignId(Long contractId) {
+        if (this.contractId == null) {
+            this.contractId = contractId;
+        }
     }
 
     public Long getContractId() {

@@ -13,14 +13,14 @@ import java.util.List;
 
 public class Milestone {
 
-    private final Long milestoneId;
+    private Long milestoneId;
     private final Contract contract;
     private final int seqNo;
-    private String title;
-    private String description;
-    private LocalDate dueDate;
-    private BigDecimal amount;
-    private MilestoneState state;
+    private final String title;
+    private final String description;
+    private final LocalDate dueDate;
+    private final BigDecimal amount;
+    private MilestoneStatus status;
     private final List<Submission> submissions = new ArrayList<>();
     private Payment payment;
 
@@ -94,6 +94,12 @@ public class Milestone {
 
     public MilestoneStatus getStatus() {
         return state.status();
+    }
+
+    public void assignId(Long milestoneId) {
+        if (this.milestoneId == null) {
+            this.milestoneId = milestoneId;
+        }
     }
 
     public Long getMilestoneId() {

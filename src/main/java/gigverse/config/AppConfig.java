@@ -1,6 +1,12 @@
 package gigverse.config;
 
 import gigverse.bl.controller.AuthController;
+import gigverse.bl.controller.BidController;
+import gigverse.bl.controller.ContractController;
+import gigverse.bl.controller.GigController;
+import gigverse.bl.controller.PaymentController;
+import gigverse.bl.controller.ReviewController;
+import gigverse.bl.repository.ContractRepository;
 import gigverse.bl.repository.GigRepository;
 import gigverse.bl.repository.ReviewRepository;
 import gigverse.bl.repository.StudentRepository;
@@ -11,6 +17,7 @@ import gigverse.bl.spi.EnrollmentService;
 import gigverse.bl.spi.PaymentGateway;
 import gigverse.bl.spi.TokenService;
 import gigverse.db.Database;
+import gigverse.db.OracleContractRepository;
 import gigverse.db.OracleGigRepository;
 import gigverse.db.OracleReviewRepository;
 import gigverse.db.OracleStudentRepository;
@@ -23,10 +30,26 @@ import java.util.Properties;
 public final class AppConfig {
 
     private final AuthController authController;
+    private final GigController gigController;
+    private final BidController bidController;
+    private final ContractController contractController;
+    private final PaymentController paymentController;
+    private final ReviewController reviewController;
     private final SessionContext sessionContext;
 
-    private AppConfig(AuthController authController, SessionContext sessionContext) {
+    private AppConfig(AuthController authController,
+                      GigController gigController,
+                      BidController bidController,
+                      ContractController contractController,
+                      PaymentController paymentController,
+                      ReviewController reviewController,
+                      SessionContext sessionContext) {
         this.authController = authController;
+        this.gigController = gigController;
+        this.bidController = bidController;
+        this.contractController = contractController;
+        this.paymentController = paymentController;
+        this.reviewController = reviewController;
         this.sessionContext = sessionContext;
     }
 
@@ -37,6 +60,7 @@ public final class AppConfig {
 
         StudentRepository students = new OracleStudentRepository(db);
         GigRepository gigs = new OracleGigRepository(db);
+        ContractRepository contracts = new OracleContractRepository(db);
         ReviewRepository reviews = new OracleReviewRepository(db);
         UniversityRepository universities = new OracleUniversityRepository(db);
 
@@ -46,6 +70,10 @@ public final class AppConfig {
         PaymentGateway paymentGateway = ServiceFactory.gateway(properties);
 
         SessionContext session = new SessionContext(tokenService);
+
+        int expiryDays = Integer.parseInt(properties.getProperty("gig.expiryDays", "30"));
+        int milestoneMinDays = Integer.parseInt(properties.getProperty("milestone.minDays", "2"));
+
         AuthController auth = new AuthController(
                 session,
                 students,
@@ -56,12 +84,37 @@ public final class AppConfig {
                 clock,
                 db
         );
+        GigController gigController = new GigController(session, students, gigs, clock, expiryDays);
+        BidController bidController = new BidController(session, students, gigs, contracts, db, clock);
+        ContractController contractController = new ContractController(session, contracts, db, clock, milestoneMinDays);
+        PaymentController paymentController = new PaymentController(session, contracts, paymentGateway, clock, db);
+        ReviewController reviewController = new ReviewController(session, contracts, reviews, clock, db);
 
-        return new AppConfig(auth, session);
+        return new AppConfig(auth, gigController, bidController, contractController, paymentController, reviewController, session);
     }
 
     public AuthController auth() {
         return authController;
+    }
+
+    public GigController gigs() {
+        return gigController;
+    }
+
+    public BidController bids() {
+        return bidController;
+    }
+
+    public ContractController contracts() {
+        return contractController;
+    }
+
+    public PaymentController payments() {
+        return paymentController;
+    }
+
+    public ReviewController reviews() {
+        return reviewController;
     }
 
     public SessionContext session() {

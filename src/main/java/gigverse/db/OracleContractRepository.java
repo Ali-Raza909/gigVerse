@@ -123,6 +123,7 @@ public class OracleContractRepository implements ContractRepository {
             if (contractId == null) {
                 throw new SQLException("Contract id is required after save.");
             }
+            contract.assignId(contractId);
             saveMilestones(connection, contractId, contract);
             // reviews are saved via ReviewRepository; this aggregate save persists contract+milestones+submissions+payments
             return null;
@@ -355,6 +356,7 @@ public class OracleContractRepository implements ContractRepository {
         deleteExistingMilestones(connection, contractId);
         for (Milestone milestone : contract.getMilestones()) {
             long milestoneId = insertMilestone(connection, contractId, milestone);
+            milestone.assignId(milestoneId);
             saveSubmissions(connection, milestoneId, milestone.getSubmissions());
             savePayment(connection, milestoneId, milestone.getPayment());
         }
