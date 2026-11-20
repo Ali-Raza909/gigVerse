@@ -160,7 +160,7 @@ public class OracleContractRepository implements ContractRepository {
                 rs.getInt("f_cnt"),
                 null,
                 null,
-                null
+                loadPayoutAccount(connection, freelancerId.toString())
         );
 
         // Lightweight bid placeholder (id only) for restored contracts.
@@ -305,6 +305,23 @@ public class OracleContractRepository implements ContractRepository {
             return freelancer;
         }
         return null;
+    }
+
+    private gigverse.bl.domain.PayoutAccount loadPayoutAccount(Connection connection, String userId) throws SQLException {
+        String sql = "SELECT account_ref, account_title, provider FROM payout_accounts WHERE user_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return gigverse.bl.domain.PayoutAccount.restore(
+                        rs.getString("account_ref"),
+                        rs.getString("account_title"),
+                        rs.getString("provider")
+                );
+            }
+        }
     }
 
     private Long upsertContract(Connection connection, Contract contract) throws SQLException {

@@ -16,11 +16,11 @@ public class Milestone {
     private Long milestoneId;
     private final Contract contract;
     private final int seqNo;
-    private final String title;
-    private final String description;
-    private final LocalDate dueDate;
-    private final BigDecimal amount;
-    private MilestoneStatus status;
+    private String title;
+    private String description;
+    private LocalDate dueDate;
+    private BigDecimal amount;
+    private MilestoneState state;
     private final List<Submission> submissions = new ArrayList<>();
     private Payment payment;
 
