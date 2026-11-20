@@ -19,6 +19,7 @@ import gigverse.bl.spi.PaymentGateway;
 import gigverse.bl.spi.TokenService;
 import gigverse.db.DataSeeder;
 import gigverse.db.Database;
+import gigverse.db.SchemaInstaller;
 import gigverse.db.OracleContractRepository;
 import gigverse.db.OracleGigRepository;
 import gigverse.db.OracleReviewRepository;
@@ -62,6 +63,7 @@ public final class AppConfig {
         Properties properties = PropertiesLoader.load("app.properties");
         Clock clock = Clock.systemDefaultZone();
         Database db = Database.init(properties);
+        SchemaInstaller.install(db);
         DataSeeder.seed(db);
 
         StudentRepository students = new OracleStudentRepository(db);

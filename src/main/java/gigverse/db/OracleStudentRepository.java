@@ -373,14 +373,50 @@ public class OracleStudentRepository implements StudentRepository {
             return;
         }
         String userId = profile.getUserId().toString();
-        executeUpdate(c,
-                "DELETE FROM portfolio_item_skills WHERE item_id IN (SELECT item_id FROM portfolio_items WHERE user_id = ?)",
-                ps -> ps.setString(1, userId));
-        executeUpdate(c, "DELETE FROM portfolio_items WHERE user_id = ?",
-                ps -> ps.setString(1, userId));
+        List<Long> keepIds = new ArrayList<>();
         for (PortfolioItem item : profile.getPortfolio()) {
-            insertPortfolioItem(c, userId, item);
+            if (item.getItemId() != null) {
+                keepIds.add(item.getItemId());
+            }
         }
+        deleteRemovedPortfolioItems(c, userId, keepIds);
+        for (PortfolioItem item : profile.getPortfolio()) {
+            if (item.getItemId() == null) {
+                insertPortfolioItem(c, userId, item);
+            } else {
+                updatePortfolioItem(c, userId, item);
+            }
+            replacePortfolioItemSkills(c, item.getItemId(), item.getSkills());
+        }
+    }
+
+    private void deleteRemovedPortfolioItems(Connection c, String userId, List<Long> keepIds) throws SQLException {
+        if (keepIds.isEmpty()) {
+            executeUpdate(c,
+                    "DELETE FROM portfolio_item_skills WHERE item_id IN (SELECT item_id FROM portfolio_items WHERE user_id = ?)",
+                    ps -> ps.setString(1, userId));
+            executeUpdate(c, "DELETE FROM portfolio_items WHERE user_id = ?",
+                    ps -> ps.setString(1, userId));
+            return;
+        }
+        String placeholders = String.join(",", java.util.Collections.nCopies(keepIds.size(), "?"));
+        String delSkills = "DELETE FROM portfolio_item_skills WHERE item_id IN ("
+                + "SELECT item_id FROM portfolio_items WHERE user_id = ? AND item_id NOT IN (" + placeholders + "))";
+        executeUpdate(c, delSkills, ps -> {
+            int idx = 1;
+            ps.setString(idx++, userId);
+            for (Long id : keepIds) {
+                ps.setLong(idx++, id);
+            }
+        });
+        String delItems = "DELETE FROM portfolio_items WHERE user_id = ? AND item_id NOT IN (" + placeholders + ")";
+        executeUpdate(c, delItems, ps -> {
+            int idx = 1;
+            ps.setString(idx++, userId);
+            for (Long id : keepIds) {
+                ps.setLong(idx++, id);
+            }
+        });
     }
 
     private void insertPortfolioItem(Connection c, String userId, PortfolioItem item) throws SQLException {
@@ -400,17 +436,51 @@ public class OracleStudentRepository implements StudentRepository {
             ps.executeUpdate();
             long itemId = extractGeneratedId(ps, item.getItemId());
             item.assignId(itemId);
-            for (Skill skill : item.getSkills()) {
-                if (skill == null || skill.getSkillId() == null) {
-                    continue;
-                }
-                executeUpdate(c,
-                        "INSERT INTO portfolio_item_skills (item_id, skill_id) VALUES (?, ?)",
-                        p -> {
-                            p.setLong(1, itemId);
-                            p.setLong(2, skill.getSkillId());
-                        });
+        }
+    }
+
+    private void updatePortfolioItem(Connection c, String userId, PortfolioItem item) throws SQLException {
+        String sql = "UPDATE portfolio_items SET title = ?, description = ?, category = ?, link_or_file = ?, completion_date = ? "
+                + "WHERE item_id = ? AND user_id = ?";
+        int updated;
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, item.getTitle());
+            if (item.getDescription() == null) {
+                ps.setNull(2, Types.VARCHAR);
+            } else {
+                ps.setString(2, item.getDescription());
             }
+            ps.setString(3, item.getCategory());
+            ps.setString(4, item.getLinkOrFile());
+            ps.setDate(5, Date.valueOf(item.getCompletionDate()));
+            ps.setLong(6, item.getItemId());
+            ps.setString(7, userId);
+            updated = ps.executeUpdate();
+        }
+        if (updated == 0) {
+            insertPortfolioItem(c, userId, item);
+        }
+    }
+
+    private void replacePortfolioItemSkills(Connection c, Long itemId, Set<Skill> skills) throws SQLException {
+        if (itemId == null) {
+            return;
+        }
+        executeUpdate(c, "DELETE FROM portfolio_item_skills WHERE item_id = ?",
+                ps -> ps.setLong(1, itemId));
+        if (skills == null) {
+            return;
+        }
+        for (Skill skill : skills) {
+            if (skill == null || skill.getSkillId() == null) {
+                continue;
+            }
+            executeUpdate(c,
+                    "INSERT INTO portfolio_item_skills (item_id, skill_id) VALUES (?, ?)",
+                    p -> {
+                        p.setLong(1, itemId);
+                        p.setLong(2, skill.getSkillId());
+                    });
         }
     }
 

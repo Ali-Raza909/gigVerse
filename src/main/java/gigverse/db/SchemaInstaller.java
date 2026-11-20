@@ -25,13 +25,31 @@ public final class SchemaInstaller {
                     if (trimmed.isEmpty() || isCommentOnly(trimmed)) {
                         continue;
                     }
-                    statement.execute(trimmed);
+                    try {
+                        statement.execute(trimmed);
+                    } catch (SQLException e) {
+                        if (!isAlreadyExists(e)) {
+                            throw new RepositoryException("Failed to install schema: " + e.getMessage(), e);
+                        }
+                    }
                 }
             } catch (SQLException e) {
                 throw new RepositoryException("Failed to install schema: " + e.getMessage(), e);
             }
             return null;
         });
+    }
+
+    private static boolean isAlreadyExists(SQLException e) {
+        if (e.getErrorCode() == 955) {
+            return true;
+        }
+        String message = e.getMessage();
+        if (message == null) {
+            return false;
+        }
+        String upper = message.toUpperCase();
+        return upper.contains("ORA-00955") || upper.contains("NAME IS ALREADY USED");
     }
 
     private static boolean isCommentOnly(String statement) {
