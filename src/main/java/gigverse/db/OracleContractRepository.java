@@ -131,12 +131,13 @@ public class OracleContractRepository implements ContractRepository {
     }
 
     private String baseSelect() {
-        return "SELECT c.contract_id, c.bid_id, c.client_id, c.freelancer_id, c.agreed_amount, c.deadline, "
+        return "SELECT c.contract_id, c.bid_id, b.gig_id, c.client_id, c.freelancer_id, c.agreed_amount, c.deadline, "
                 + "c.created_date, c.status, "
                 + "cp.average_rating AS c_avg, cp.rating_count AS c_cnt, cp.cancellation_count, "
                 + "s.university_id AS client_university_id, "
                 + "fp.average_rating AS f_avg, fp.rating_count AS f_cnt "
                 + "FROM contracts c "
+                + "JOIN bids b ON b.bid_id = c.bid_id "
                 + "JOIN client_profiles cp ON cp.user_id = c.client_id "
                 + "JOIN students s ON s.user_id = c.client_id "
                 + "JOIN freelancer_profiles fp ON fp.user_id = c.freelancer_id";
@@ -163,8 +164,24 @@ public class OracleContractRepository implements ContractRepository {
                 loadPayoutAccount(connection, freelancerId.toString())
         );
 
-        // Lightweight bid placeholder (id only) for restored contracts.
-        Bid bid = Bid.restore(rs.getLong("bid_id"), null, freelancer, rs.getBigDecimal("agreed_amount"), 0, null,
+        gigverse.bl.domain.Gig gigStub = gigverse.bl.domain.Gig.restore(
+                rs.getLong("gig_id"),
+                null,
+                rs.getString("client_university_id"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+        // Lightweight bid placeholder for restored contracts (carries gig id for summaries).
+        Bid bid = Bid.restore(rs.getLong("bid_id"), gigStub, freelancer, rs.getBigDecimal("agreed_amount"), 0, null,
                 gigverse.bl.domain.BidStatus.ACCEPTED, rs.getTimestamp("created_date") == null ? null : rs.getTimestamp("created_date").toLocalDateTime());
 
         Contract contract = Contract.restore(
