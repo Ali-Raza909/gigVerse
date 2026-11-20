@@ -31,8 +31,8 @@ public class ProfileController extends BaseController {
         this.clock = clock;
     }
 
-    public void openPortfolio() {
-        requireFreelancerProfile();
+    public FreelancerProfile openPortfolio() {
+        return requireFreelancerProfile();
     }
 
     public void startAddItem() {
@@ -108,6 +108,10 @@ public class ProfileController extends BaseController {
     public List<Skill> availableSkills() {
         requireCurrentUser();
         return students.findAllSkills();
+    }
+
+    public FreelancerProfile getPortfolio() {
+        return requireFreelancerProfile();
     }
 
     private FreelancerProfile requireFreelancerProfile() {
