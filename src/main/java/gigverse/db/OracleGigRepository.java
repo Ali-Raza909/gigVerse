@@ -355,8 +355,11 @@ public class OracleGigRepository implements GigRepository {
             ps.setTimestamp(10, Timestamp.valueOf(gig.getExpiryDate()));
             ps.setString(11, gig.getStatus().name());
             ps.executeUpdate();
-            // Gig id is immutable/final; in-memory object keeps null id after insert unless reflected.
-            // For correctness in this flow, callers should re-load by selecting created gig when needed.
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    gig.assignId(keys.getLong(1));
+                }
+            }
         }
     }
 
@@ -425,6 +428,11 @@ public class OracleGigRepository implements GigRepository {
             ps.setString(6, bid.getStatus().name());
             ps.setTimestamp(7, Timestamp.valueOf(bid.getPlacedDate()));
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    bid.assignId(keys.getLong(1));
+                }
+            }
         }
     }
 

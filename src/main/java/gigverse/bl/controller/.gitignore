@@ -1,1 +1,6 @@
 /BaseController.class
+/AuthController.class
+/BidController.class
+/GigController.class
+/PaymentController.class
+/ReviewController.class

@@ -1,3 +1,9 @@
 /Database$SqlWork.class
 /Database.class
 /SchemaInstaller.class
+/OracleContractRepository.class
+/OracleGigRepository.class
+/OracleReviewRepository.class
+/OracleStudentRepository$Binder.class
+/OracleStudentRepository.class
+/OracleUniversityRepository.class

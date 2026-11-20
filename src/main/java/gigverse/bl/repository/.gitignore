@@ -1,2 +1,6 @@
 /UnitOfWork.class
 /StudentRepository.class
+/ContractRepository.class
+/GigRepository.class
+/ReviewRepository.class
+/UniversityRepository.class

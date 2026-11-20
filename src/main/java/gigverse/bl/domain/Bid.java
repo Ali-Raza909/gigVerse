@@ -9,7 +9,7 @@ import java.util.Objects;
 
 public class Bid {
 
-    private final Long bidId;
+    private Long bidId;
     private final Gig gig;
     private final FreelancerProfile freelancer;
     private final BigDecimal amount;
@@ -73,6 +73,12 @@ public class Bid {
     public boolean isBy(FreelancerProfile profile) {
         return freelancer != null && profile != null
                 && Objects.equals(freelancer.getUserId(), profile.getUserId());
+    }
+
+    public void assignId(Long bidId) {
+        if (this.bidId == null) {
+            this.bidId = bidId;
+        }
     }
 
     public Long getBidId() {

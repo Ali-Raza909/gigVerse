@@ -18,7 +18,7 @@ import java.util.UUID;
 
 public class Gig {
 
-    private final Long gigId;
+    private Long gigId;
     private final ClientProfile client;
     private final String universityId;
     private String title;
@@ -143,6 +143,12 @@ public class Gig {
         }
         if (status != GigStatus.OPEN) {
             throw new BusinessRuleException("This gig is not open.");
+        }
+    }
+
+    public void assignId(Long gigId) {
+        if (this.gigId == null) {
+            this.gigId = gigId;
         }
     }
 

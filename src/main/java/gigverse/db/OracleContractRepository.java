@@ -119,11 +119,11 @@ public class OracleContractRepository implements ContractRepository {
     @Override
     public void save(Contract contract) {
         db.withConnection(connection -> {
-            upsertContract(connection, contract);
-            if (contract.getContractId() == null) {
+            Long contractId = upsertContract(connection, contract);
+            if (contractId == null) {
                 throw new SQLException("Contract id is required after save.");
             }
-            saveMilestones(connection, contract);
+            saveMilestones(connection, contractId, contract);
             // reviews are saved via ReviewRepository; this aggregate save persists contract+milestones+submissions+payments
             return null;
         });
@@ -306,7 +306,7 @@ public class OracleContractRepository implements ContractRepository {
         return null;
     }
 
-    private void upsertContract(Connection connection, Contract contract) throws SQLException {
+    private Long upsertContract(Connection connection, Contract contract) throws SQLException {
         if (contract.getContractId() == null) {
             String sql = "INSERT INTO contracts (bid_id, client_id, freelancer_id, agreed_amount, deadline, created_date, status) "
                     + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -321,12 +321,22 @@ public class OracleContractRepository implements ContractRepository {
                 ps.executeUpdate();
                 try (ResultSet keys = ps.getGeneratedKeys()) {
                     if (keys.next()) {
-                        long id = keys.getLong(1);
-                        // Contract.contractId is final/immutable in domain; cannot set here without a mutator/restore.
-                        // Persisted row has the generated id; callers relying on in-memory id must reload if needed.
+                        return keys.getLong(1);
                     }
                 }
             }
+            if (contract.getBid() != null && contract.getBid().getBidId() != null) {
+                try (PreparedStatement ps = connection.prepareStatement(
+                        "SELECT contract_id FROM contracts WHERE bid_id = ?")) {
+                    ps.setLong(1, contract.getBid().getBidId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            return rs.getLong("contract_id");
+                        }
+                    }
+                }
+            }
+            return null;
         } else {
             String sql = "UPDATE contracts SET agreed_amount = ?, deadline = ?, status = ? WHERE contract_id = ?";
             try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -336,14 +346,15 @@ public class OracleContractRepository implements ContractRepository {
                 ps.setLong(4, contract.getContractId());
                 ps.executeUpdate();
             }
+            return contract.getContractId();
         }
     }
 
-    private void saveMilestones(Connection connection, Contract contract) throws SQLException {
+    private void saveMilestones(Connection connection, long contractId, Contract contract) throws SQLException {
         // Simple persistence strategy: replace milestone tree for this contract.
-        deleteExistingMilestones(connection, contract.getContractId());
+        deleteExistingMilestones(connection, contractId);
         for (Milestone milestone : contract.getMilestones()) {
-            long milestoneId = insertMilestone(connection, contract.getContractId(), milestone);
+            long milestoneId = insertMilestone(connection, contractId, milestone);
             saveSubmissions(connection, milestoneId, milestone.getSubmissions());
             savePayment(connection, milestoneId, milestone.getPayment());
         }
