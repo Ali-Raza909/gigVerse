@@ -1,3 +1,11 @@
 /GigVerseException.class
 /AuthenticationException.class
 /ValidationException.class
+/AuthorizationException.class
+/BusinessRuleException.class
+/DuplicateException.class
+/ExternalServiceException.class
+/IllegalStateTransitionException.class
+/NotEnrolledException.class
+/NotFoundException.class
+/RepositoryException.class
