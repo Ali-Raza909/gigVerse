@@ -2,6 +2,8 @@ package gigverse.bl.domain;
 
 import gigverse.bl.exception.ValidationException;
 
+import java.util.UUID;
+
 public abstract class Profile {
 
     private double averageRating;
@@ -32,6 +34,8 @@ public abstract class Profile {
     public int getRatingCount() {
         return ratingCount;
     }
+
+    public abstract UUID getUserId();
 
     public abstract String roleName();
 }
