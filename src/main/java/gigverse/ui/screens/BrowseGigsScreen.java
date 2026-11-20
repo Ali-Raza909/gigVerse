@@ -65,6 +65,9 @@ public class BrowseGigsScreen extends Screen {
         Button viewButton = new Button("View selected");
         viewButton.setOnAction(e -> run(this::showSelectedDetails));
 
+        Button bidButton = new Button("Place bid");
+        bidButton.setOnAction(e -> run(this::placeBidOnSelected));
+
         Button backButton = new Button("Back");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
@@ -80,7 +83,7 @@ public class BrowseGigsScreen extends Screen {
         detailsArea.setEditable(false);
         detailsArea.setWrapText(true);
 
-        HBox actions = new HBox(8, browseButton, searchButton, viewButton, backButton);
+        HBox actions = new HBox(8, browseButton, searchButton, viewButton, bidButton, backButton);
 
         VBox root = new VBox(10,
                 new Label("Browse / Search Gigs"),
@@ -123,6 +126,15 @@ public class BrowseGigsScreen extends Screen {
         }
         GigDetails details = config.gigs().selectGig(currentGigs.get(index).gigId());
         detailsArea.setText(formatDetails(details));
+    }
+
+    private void placeBidOnSelected() {
+        int index = gigsList.getSelectionModel().getSelectedIndex();
+        if (index < 0 || index >= currentGigs.size()) {
+            detailsArea.setText("Select a gig from the list.");
+            return;
+        }
+        nav.go(new BidScreen(nav, config, currentGigs.get(index).gigId()));
     }
 
     private void renderList() {

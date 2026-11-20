@@ -29,13 +29,16 @@ public class DashboardScreen extends Screen {
         Button postGigButton = new Button("Post Gig");
         postGigButton.setOnAction(e -> nav.go(new PostGigScreen(nav, config)));
 
+        Button browseGigsButton = new Button("Browse / Search Gigs");
+        browseGigsButton.setOnAction(e -> nav.go(new BrowseGigsScreen(nav, config)));
+
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
             config.session().end();
             nav.go(new LoginScreen(nav, config));
         }));
 
-        VBox root = new VBox(12, title, hint, profileButton, postGigButton, logoutButton);
+        VBox root = new VBox(12, title, hint, profileButton, postGigButton, browseGigsButton, logoutButton);
         root.setPadding(new Insets(20));
         return root;
     }
