@@ -23,13 +23,16 @@ public class DashboardScreen extends Screen {
         Label title = new Label("GigVerse Dashboard");
         Label hint = new Label("More use-case screens can be added from here.");
 
+        Button profileButton = new Button("Profile / Portfolio");
+        profileButton.setOnAction(e -> nav.go(new ProfileScreen(nav, config)));
+
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
             config.session().end();
             nav.go(new LoginScreen(nav, config));
         }));
 
-        VBox root = new VBox(12, title, hint, logoutButton);
+        VBox root = new VBox(12, title, hint, profileButton, logoutButton);
         root.setPadding(new Insets(20));
         return root;
     }
