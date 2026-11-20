@@ -1,17 +1,21 @@
 package gigverse;
 
+import gigverse.config.AppConfig;
+import gigverse.ui.Navigator;
+import gigverse.ui.screens.LoginScreen;
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class App extends Application {
 
     @Override
     public void start(Stage stage) {
-        StackPane root = new StackPane(new Label("GigVerse"));
-        Scene scene = new Scene(root, 1100, 720);
+        AppConfig config = AppConfig.load();
+        Navigator nav = new Navigator();
+        nav.go(new LoginScreen(nav, config.auth()));
+
+        Scene scene = new Scene(nav.root(), 1100, 720);
         stage.setTitle("GigVerse");
         stage.setScene(scene);
         stage.show();
