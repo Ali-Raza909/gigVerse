@@ -7,3 +7,14 @@
 /Profile.class
 /Skill.class
 /StudentStatus.class
+/ClientProfile.class
+/FreelancerProfile.class
+/Gig.class
+/GigSortOrder.class
+/Milestone.class
+/Payment.class
+/Review.class
+/ReviewerRole.class
+/Student.class
+/Submission.class
+/University.class

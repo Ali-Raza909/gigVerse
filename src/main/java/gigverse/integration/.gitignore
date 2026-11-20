@@ -1,1 +1,4 @@
 /JwtTokenService.class
+/MockEmailVerificationService.class
+/MockPaymentGateway.class
+/UniversityEnrollmentClient.class
