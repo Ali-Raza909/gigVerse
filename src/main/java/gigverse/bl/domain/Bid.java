@@ -3,6 +3,7 @@ package gigverse.bl.domain;
 import gigverse.bl.exception.BusinessRuleException;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -52,6 +53,17 @@ public class Bid {
         if (status == BidStatus.PENDING) {
             status = BidStatus.EXPIRED;
         }
+    }
+
+    public Contract createContract(Clock clock) {
+        if (status != BidStatus.ACCEPTED) {
+            throw new BusinessRuleException("Only an accepted bid can create a contract.");
+        }
+        if (gig == null) {
+            throw new BusinessRuleException("Bid is not associated with a gig.");
+        }
+        return new Contract(null, this, gig.getClient(), freelancer, amount,
+                gig.getDeadline(), LocalDateTime.now(clock), ContractStatus.PENDING_AGREEMENT);
     }
 
     public boolean isPending() {
