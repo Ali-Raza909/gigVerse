@@ -1,8 +1,7 @@
 package gigverse.ui.screens;
 
-import gigverse.bl.controller.AuthController;
 import gigverse.bl.dto.RegistrationData;
-import gigverse.bl.security.SessionContext;
+import gigverse.config.AppConfig;
 import gigverse.ui.Navigator;
 import gigverse.ui.Screen;
 import javafx.geometry.Insets;
@@ -16,18 +15,16 @@ import javafx.scene.layout.VBox;
 
 public class RegisterScreen extends Screen {
 
-    private final AuthController auth;
-    private final SessionContext session;
+    private final AppConfig config;
 
-    public RegisterScreen(Navigator nav, AuthController auth, SessionContext session) {
+    public RegisterScreen(Navigator nav, AppConfig config) {
         super(nav);
-        this.auth = auth;
-        this.session = session;
+        this.config = config;
     }
 
     @Override
     protected void onShow() {
-        auth.openRegistration();
+        config.auth().openRegistration();
     }
 
     @Override
@@ -51,18 +48,18 @@ public class RegisterScreen extends Screen {
                     programField.getText(),
                     passwordField.getText()
             );
-            auth.submitRegistration(data);
+            config.auth().submitRegistration(data);
             message.setText("Verification code sent. Enter the code to complete registration.");
         }));
 
         Button verifyButton = new Button("Verify and register");
         verifyButton.setOnAction(e -> run(() -> {
-            auth.enterVerificationCode(codeField.getText());
-            nav.go(new LoginScreen(nav, auth, session));
+            config.auth().enterVerificationCode(codeField.getText());
+            nav.go(new LoginScreen(nav, config));
         }));
 
         Button backButton = new Button("Back to login");
-        backButton.setOnAction(e -> nav.go(new LoginScreen(nav, auth, session)));
+        backButton.setOnAction(e -> nav.go(new LoginScreen(nav, config)));
 
         GridPane form = new GridPane();
         form.setHgap(10);

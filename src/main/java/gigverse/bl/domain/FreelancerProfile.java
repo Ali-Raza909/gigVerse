@@ -1,5 +1,7 @@
 package gigverse.bl.domain;
 
+import gigverse.bl.exception.NotFoundException;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,6 +46,30 @@ public class FreelancerProfile extends Profile {
         PortfolioItem item = new PortfolioItem(itemId, title, description, category, linkOrFile, completionDate, itemSkills);
         portfolio.add(item);
         return item;
+    }
+
+    public void updatePortfolioItem(Long itemId, String title, String description, String category,
+                                    String linkOrFile, LocalDate completionDate, Set<Skill> itemSkills) {
+        if (itemId == null) {
+            throw new NotFoundException("Portfolio item not found.");
+        }
+        for (PortfolioItem item : portfolio) {
+            if (itemId.equals(item.getItemId())) {
+                item.update(title, description, category, linkOrFile, completionDate, itemSkills);
+                return;
+            }
+        }
+        throw new NotFoundException("Portfolio item not found.");
+    }
+
+    public void removePortfolioItem(Long itemId) {
+        if (itemId == null) {
+            throw new NotFoundException("Portfolio item not found.");
+        }
+        boolean removed = portfolio.removeIf(item -> itemId.equals(item.getItemId()));
+        if (!removed) {
+            throw new NotFoundException("Portfolio item not found.");
+        }
     }
 
     public void addSkill(Skill skill) {

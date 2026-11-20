@@ -399,6 +399,7 @@ public class OracleStudentRepository implements StudentRepository {
             ps.setDate(6, Date.valueOf(item.getCompletionDate()));
             ps.executeUpdate();
             long itemId = extractGeneratedId(ps, item.getItemId());
+            item.assignId(itemId);
             for (Skill skill : item.getSkills()) {
                 if (skill == null || skill.getSkillId() == null) {
                     continue;

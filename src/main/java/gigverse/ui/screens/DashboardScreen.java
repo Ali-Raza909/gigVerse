@@ -1,7 +1,6 @@
 package gigverse.ui.screens;
 
-import gigverse.bl.controller.AuthController;
-import gigverse.bl.security.SessionContext;
+import gigverse.config.AppConfig;
 import gigverse.ui.Navigator;
 import gigverse.ui.Screen;
 import javafx.geometry.Insets;
@@ -12,24 +11,25 @@ import javafx.scene.layout.VBox;
 
 public class DashboardScreen extends Screen {
 
-    private final SessionContext session;
-    private final AuthController auth;
+    private final AppConfig config;
 
-    public DashboardScreen(Navigator nav, SessionContext session, AuthController auth) {
+    public DashboardScreen(Navigator nav, AppConfig config) {
         super(nav);
-        this.session = session;
-        this.auth = auth;
+        this.config = config;
     }
 
     @Override
     protected Parent buildContent() {
+        Label title = new Label("GigVerse Dashboard");
+        Label hint = new Label("More use-case screens can be added from here.");
+
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> run(() -> {
-            session.end();
-            nav.go(new LoginScreen(nav, auth, session));
+            config.session().end();
+            nav.go(new LoginScreen(nav, config));
         }));
 
-        VBox root = new VBox(12, new Label("GigVerse Dashboard"), logoutButton);
+        VBox root = new VBox(12, title, hint, logoutButton);
         root.setPadding(new Insets(20));
         return root;
     }

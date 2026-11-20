@@ -7,7 +7,7 @@ import java.util.Set;
 
 public class PortfolioItem {
 
-    private final Long itemId;
+    private Long itemId;
     private String title;
     private String description;
     private String category;
@@ -31,6 +31,12 @@ public class PortfolioItem {
     public static PortfolioItem restore(Long itemId, String title, String description, String category,
                                         String linkOrFile, LocalDate completionDate, Set<Skill> skills) {
         return new PortfolioItem(itemId, title, description, category, linkOrFile, completionDate, skills);
+    }
+
+    public void assignId(Long itemId) {
+        if (this.itemId == null) {
+            this.itemId = itemId;
+        }
     }
 
     void update(String title, String description, String category, String linkOrFile,
