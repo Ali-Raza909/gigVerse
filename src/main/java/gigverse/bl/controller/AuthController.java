@@ -1,6 +1,7 @@
 package gigverse.bl.controller;
 
 import gigverse.bl.domain.Student;
+import gigverse.bl.domain.StudentStatus;
 import gigverse.bl.domain.University;
 import gigverse.bl.dto.LoginResult;
 import gigverse.bl.dto.RegistrationData;
@@ -144,11 +145,14 @@ public class AuthController extends BaseController {
                     student.getUniversityId(),
                     student.getUniversityRollNo()
             );
-            student.extendValidity(semesterEnd);
-            students.save(student);
+            uow.transactional(() -> {
+                student.extendValidity(semesterEnd);
+                students.save(student);
+                return null;
+            });
         }
 
-        if (student.getStatus() != null && student.getStatus().name().equals("INACTIVE")) {
+        if (student.getStatus() == StudentStatus.INACTIVE) {
             throw new AuthenticationException("Your account is inactive. Please contact support.");
         }
 

@@ -175,9 +175,7 @@ public class Contract {
             throw new AuthorizationException("You are not part of this contract.");
         }
 
-        boolean allowed = status == ContractStatus.COMPLETED
-                || (status == ContractStatus.CANCELLED && role == ReviewerRole.FREELANCER);
-        if (!allowed) {
+        if (!status.allowsReviewBy(role)) {
             throw new BusinessRuleException("This contract cannot be reviewed yet.");
         }
         if (reviews.stream().anyMatch(r -> r.isBy(reviewerId))) {

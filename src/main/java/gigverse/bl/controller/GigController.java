@@ -79,6 +79,7 @@ public class GigController extends BaseController {
             throw new BusinessRuleException("Add skills first.");
         }
 
+        expireOpenGigs();
         List<Gig> results = gigs.findOpenMatching(student.getUniversityId(), userId, freelancer.getSkills());
         return results.stream().map(this::toDetails).collect(Collectors.toList());
     }
@@ -94,6 +95,7 @@ public class GigController extends BaseController {
         FreelancerProfile freelancer = student.getFreelancerProfile();
         Set<Skill> skills = freelancer == null ? Set.of() : freelancer.getSkills();
 
+        expireOpenGigs();
         List<Gig> results = gigs.search(
                 student.getUniversityId(),
                 userId,
@@ -115,6 +117,13 @@ public class GigController extends BaseController {
         Gig gig = gigs.findById(gigId)
                 .orElseThrow(() -> new NotFoundException("Gig not found."));
         return toDetails(gig);
+    }
+
+    private void expireOpenGigs() {
+        for (Gig expired : gigs.findOpenExpired(clock)) {
+            expired.expire();
+            gigs.save(expired);
+        }
     }
 
     private void validateGigData(GigData data) {

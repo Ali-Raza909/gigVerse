@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 public class Submission {
 
-    private final Long submissionId;
+    private Long submissionId;
     private final String deliverable;
     private final String notes;
     private final LocalDateTime submittedAt;
@@ -21,6 +21,12 @@ public class Submission {
     public static Submission restore(Long submissionId, String deliverable, String notes,
                                      LocalDateTime submittedAt, boolean late) {
         return new Submission(submissionId, deliverable, notes, submittedAt, late);
+    }
+
+    public void assignId(Long submissionId) {
+        if (this.submissionId == null) {
+            this.submissionId = submissionId;
+        }
     }
 
     public Long getSubmissionId() {

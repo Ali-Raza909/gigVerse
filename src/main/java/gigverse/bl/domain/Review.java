@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public class Review {
 
-    private final Long reviewId;
+    private Long reviewId;
     private final Contract contract;
     private final ReviewerRole reviewerRole;
     private final Profile reviewer;
@@ -29,6 +29,12 @@ public class Review {
     public static Review restore(Long reviewId, Contract contract, ReviewerRole reviewerRole, Profile reviewer,
                                  Profile reviewee, int rating, String comment, LocalDateTime createdAt) {
         return new Review(reviewId, contract, reviewerRole, reviewer, reviewee, rating, comment, createdAt);
+    }
+
+    public void assignId(Long reviewId) {
+        if (this.reviewId == null) {
+            this.reviewId = reviewId;
+        }
     }
 
     public boolean isBy(UUID userId) {

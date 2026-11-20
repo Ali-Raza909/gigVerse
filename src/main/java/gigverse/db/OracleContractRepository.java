@@ -125,7 +125,8 @@ public class OracleContractRepository implements ContractRepository {
             }
             contract.assignId(contractId);
             saveMilestones(connection, contractId, contract);
-            // reviews are saved via ReviewRepository; this aggregate save persists contract+milestones+submissions+payments
+            updateParticipantRatings(connection, contract);
+            syncGigStatus(connection, contract);
             return null;
         });
     }
@@ -386,24 +387,63 @@ public class OracleContractRepository implements ContractRepository {
     }
 
     private void saveMilestones(Connection connection, long contractId, Contract contract) throws SQLException {
-        // Simple persistence strategy: replace milestone tree for this contract.
-        deleteExistingMilestones(connection, contractId);
+        List<Long> keepIds = new ArrayList<>();
         for (Milestone milestone : contract.getMilestones()) {
-            long milestoneId = insertMilestone(connection, contractId, milestone);
-            milestone.assignId(milestoneId);
+            if (milestone.getMilestoneId() != null) {
+                keepIds.add(milestone.getMilestoneId());
+            }
+        }
+        deleteRemovedMilestones(connection, contractId, keepIds);
+
+        for (Milestone milestone : contract.getMilestones()) {
+            long milestoneId;
+            if (milestone.getMilestoneId() == null) {
+                milestoneId = insertMilestone(connection, contractId, milestone);
+                milestone.assignId(milestoneId);
+            } else {
+                milestoneId = milestone.getMilestoneId();
+                updateMilestone(connection, contractId, milestone);
+            }
             saveSubmissions(connection, milestoneId, milestone.getSubmissions());
             savePayment(connection, milestoneId, milestone.getPayment());
         }
     }
 
-    private void deleteExistingMilestones(Connection connection, long contractId) throws SQLException {
-        // cascade via FKs not relied on; delete children then milestones
-        String delSubs = "DELETE FROM submissions WHERE milestone_id IN (SELECT milestone_id FROM milestones WHERE contract_id = ?)";
-        String delPays = "DELETE FROM payments WHERE milestone_id IN (SELECT milestone_id FROM milestones WHERE contract_id = ?)";
-        String delMs = "DELETE FROM milestones WHERE contract_id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(delSubs)) { ps.setLong(1, contractId); ps.executeUpdate(); }
-        try (PreparedStatement ps = connection.prepareStatement(delPays)) { ps.setLong(1, contractId); ps.executeUpdate(); }
-        try (PreparedStatement ps = connection.prepareStatement(delMs)) { ps.setLong(1, contractId); ps.executeUpdate(); }
+    private void deleteRemovedMilestones(Connection connection, long contractId, List<Long> keepIds) throws SQLException {
+        if (keepIds.isEmpty()) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "DELETE FROM milestones WHERE contract_id = ?")) {
+                ps.setLong(1, contractId);
+                ps.executeUpdate();
+            }
+            return;
+        }
+        String placeholders = String.join(",", java.util.Collections.nCopies(keepIds.size(), "?"));
+        String sql = "DELETE FROM milestones WHERE contract_id = ? AND milestone_id NOT IN (" + placeholders + ")";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int idx = 1;
+            ps.setLong(1, contractId);
+            for (Long id : keepIds) {
+                ps.setLong(idx++, id);
+            }
+            ps.executeUpdate();
+        }
+    }
+
+    private void updateMilestone(Connection connection, long contractId, Milestone milestone) throws SQLException {
+        String sql = "UPDATE milestones SET seq_no = ?, title = ?, description = ?, due_date = ?, amount = ?, status = ? "
+                + "WHERE milestone_id = ? AND contract_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, milestone.getSeqNo());
+            ps.setString(2, milestone.getTitle());
+            ps.setString(3, milestone.getDescription());
+            ps.setObject(4, milestone.getDueDate());
+            ps.setBigDecimal(5, milestone.getAmount());
+            ps.setString(6, milestone.getStatus().name());
+            ps.setLong(7, milestone.getMilestoneId());
+            ps.setLong(8, contractId);
+            ps.executeUpdate();
+        }
     }
 
     private long insertMilestone(Connection connection, long contractId, Milestone milestone) throws SQLException {
@@ -433,29 +473,95 @@ public class OracleContractRepository implements ContractRepository {
     private void saveSubmissions(Connection connection, long milestoneId, List<Submission> submissions) throws SQLException {
         if (submissions == null) return;
         String sql = "INSERT INTO submissions (milestone_id, deliverable, notes, submitted_at, is_late) VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            for (Submission s : submissions) {
+        for (Submission s : submissions) {
+            if (s.getSubmissionId() != null) {
+                continue;
+            }
+            try (PreparedStatement ps = connection.prepareStatement(sql, new String[]{"SUBMISSION_ID"})) {
                 ps.setLong(1, milestoneId);
                 ps.setString(2, s.getDeliverable());
                 ps.setString(3, s.getNotes());
                 ps.setTimestamp(4, s.getSubmittedAt() == null ? null : Timestamp.valueOf(s.getSubmittedAt()));
                 ps.setInt(5, s.isLate() ? 1 : 0);
-                ps.addBatch();
+                ps.executeUpdate();
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        s.assignId(keys.getLong(1));
+                    }
+                }
             }
-            ps.executeBatch();
         }
     }
 
     private void savePayment(Connection connection, long milestoneId, Payment payment) throws SQLException {
-        if (payment == null) return;
+        if (payment == null || payment.getPaymentId() != null) {
+            return;
+        }
         String sql = "INSERT INTO payments (milestone_id, amount, paid_at, gateway_transaction_ref, status) VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql, new String[]{"PAYMENT_ID"})) {
             ps.setLong(1, milestoneId);
             ps.setBigDecimal(2, payment.getAmount());
             ps.setTimestamp(3, payment.getPaidAt() == null ? null : Timestamp.valueOf(payment.getPaidAt()));
             ps.setString(4, payment.getGatewayTransactionRef());
             ps.setString(5, payment.getStatus());
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    payment.assignId(keys.getLong(1));
+                }
+            }
+        }
+    }
+
+    private void updateParticipantRatings(Connection connection, Contract contract) throws SQLException {
+        if (contract.getClient() != null && contract.getClient().getUserId() != null) {
+            updateProfileRating(connection, "client_profiles", contract.getClient().getUserId().toString(),
+                    contract.getClient().getAverageRating(), contract.getClient().getRatingCount(),
+                    contract.getClient().getCancellationCount());
+        }
+        if (contract.getFreelancer() != null && contract.getFreelancer().getUserId() != null) {
+            updateProfileRating(connection, "freelancer_profiles", contract.getFreelancer().getUserId().toString(),
+                    contract.getFreelancer().getAverageRating(), contract.getFreelancer().getRatingCount(), null);
+        }
+    }
+
+    private void updateProfileRating(Connection connection, String table, String userId,
+                                     double averageRating, int ratingCount, Integer cancellationCount) throws SQLException {
+        String sql;
+        if ("client_profiles".equals(table)) {
+            sql = "UPDATE client_profiles SET average_rating = ?, rating_count = ?, cancellation_count = ? WHERE user_id = ?";
+        } else {
+            sql = "UPDATE freelancer_profiles SET average_rating = ?, rating_count = ? WHERE user_id = ?";
+        }
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setDouble(1, averageRating);
+            ps.setInt(2, ratingCount);
+            if ("client_profiles".equals(table)) {
+                ps.setInt(3, cancellationCount == null ? 0 : cancellationCount);
+                ps.setString(4, userId);
+            } else {
+                ps.setString(3, userId);
+            }
+            ps.executeUpdate();
+        }
+    }
+
+    private void syncGigStatus(Connection connection, Contract contract) throws SQLException {
+        if (contract.getBid() == null || contract.getBid().getGig() == null || contract.getBid().getGig().getGigId() == null) {
+            return;
+        }
+        Long gigId = contract.getBid().getGig().getGigId();
+        if (contract.getStatus() == gigverse.bl.domain.ContractStatus.COMPLETED) {
+            try (PreparedStatement ps = connection.prepareStatement("UPDATE gigs SET status = 'COMPLETED' WHERE gig_id = ?")) {
+                ps.setLong(1, gigId);
+                ps.executeUpdate();
+            }
+        } else if (contract.getStatus() == gigverse.bl.domain.ContractStatus.CANCELLED) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "UPDATE gigs SET status = 'CANCELLED' WHERE gig_id = ? AND status <> 'COMPLETED'")) {
+                ps.setLong(1, gigId);
+                ps.executeUpdate();
+            }
         }
     }
 }

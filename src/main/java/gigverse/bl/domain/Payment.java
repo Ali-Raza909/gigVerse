@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 public class Payment {
 
-    private final Long paymentId;
+    private Long paymentId;
     private final BigDecimal amount;
     private final LocalDateTime paidAt;
     private final String gatewayTransactionRef;
@@ -22,6 +22,12 @@ public class Payment {
     public static Payment restore(Long paymentId, BigDecimal amount, LocalDateTime paidAt,
                                   String gatewayTransactionRef, String status) {
         return new Payment(paymentId, amount, paidAt, gatewayTransactionRef, status);
+    }
+
+    public void assignId(Long paymentId) {
+        if (this.paymentId == null) {
+            this.paymentId = paymentId;
+        }
     }
 
     public Long getPaymentId() {
