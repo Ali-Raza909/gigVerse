@@ -114,8 +114,13 @@ public final class Theme {
         button.setPadding(new Insets(9, 18, 9, 18));
         button.setBackground(background(ACCENT, 9));
         button.setBorder(Border.EMPTY);
-        button.setOnMouseEntered(event -> button.setBackground(background(ACCENT_HOVER, 9)));
-        button.setOnMouseExited(event -> button.setBackground(background(ACCENT, 9)));
+        button.setFocusTraversable(true);
+        button.setOnMouseEntered(event -> {
+            if (!button.isDisabled()) button.setBackground(background(ACCENT_HOVER, 9));
+        });
+        button.setOnMouseExited(event -> {
+            if (!button.isDisabled()) button.setBackground(background(ACCENT, 9));
+        });
     }
 
     private static void styleInput(TextInputControl input) {

@@ -119,15 +119,13 @@ public class Gig {
     }
 
     public boolean matches(Set<Skill> mySkills) {
-        if (mySkills == null || mySkills.isEmpty() || requiredSkills.isEmpty()) {
+        if (requiredSkills.isEmpty()) {
+            return true;
+        }
+        if (mySkills == null || mySkills.isEmpty()) {
             return false;
         }
-        for (Skill required : requiredSkills) {
-            if (mySkills.contains(required)) {
-                return true;
-            }
-        }
-        return false;
+        return requiredSkills.stream().anyMatch(mySkills::contains);
     }
 
     public void requireOwnedBy(UUID userId) {

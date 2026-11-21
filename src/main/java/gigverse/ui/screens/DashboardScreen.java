@@ -23,9 +23,9 @@ public class DashboardScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        Label title = new Label("GigVerse Dashboard");
+        Label title = new Label("Your GigVerse workspace");
         Theme.styleTitle(title);
-        Label hint = new Label("More use-case screens can be added from here.");
+        Label hint = new Label("Post work, discover opportunities, and move accepted bids through payment.");
         Theme.styleSubtitle(hint);
         Label developmentWarning = new Label("DEVELOPMENT MODE: NUST/FAST enrollment was not verified.");
         Theme.styleWarning(developmentWarning);
@@ -71,6 +71,7 @@ public class DashboardScreen extends Screen {
         for (int i = 0; i < buttons.length; i++) {
             Button button = buttons[i];
             button.setMinHeight(76);
+            button.setWrapText(true);
             button.setMaxWidth(Double.MAX_VALUE);
             GridPane.setHgrow(button, javafx.scene.layout.Priority.ALWAYS);
             cards.add(button, i % 3, i / 3);

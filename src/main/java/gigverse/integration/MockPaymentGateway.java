@@ -4,9 +4,13 @@ import gigverse.bl.domain.PayoutAccount;
 import gigverse.bl.spi.PaymentGateway;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MockPaymentGateway implements PaymentGateway {
+
+    private final Map<String, String> chargesByKey = new ConcurrentHashMap<>();
 
     @Override
     public String getFeeAndCheckoutUrl(BigDecimal amount) {
@@ -15,7 +19,8 @@ public class MockPaymentGateway implements PaymentGateway {
 
     @Override
     public String createCharge(Long milestoneId, BigDecimal amount, String idempotencyKey) {
-        return "TXN-" + UUID.randomUUID();
+        return chargesByKey.computeIfAbsent(idempotencyKey,
+                ignored -> "TXN-" + UUID.randomUUID());
     }
 
     @Override

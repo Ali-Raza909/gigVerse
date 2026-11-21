@@ -2,9 +2,9 @@ db.url=jdbc:oracle:thin:@//localhost:1521/XEPDB1
 db.user=gigverse
 db.password=change-me
 jwt.secret=change-me-to-a-long-random-string-at-least-32-chars
-gateway=mock          # mock | safepay
-email=mock            # mock | smtp
-enrollment=feed       # feed | api
+gateway=mock
+email=mock
+enrollment=dev-email-only
 milestone.minDays=2
 gig.expiryDays=30
 

@@ -49,6 +49,11 @@ public class PaymentController extends BaseController {
             Contract contract = findContractByMilestone(milestoneId);
             requireClient(contract, userId);
             Milestone milestone = findMilestone(contract, milestoneId);
+            PayoutAccount payoutAccount = contract.getFreelancer() == null
+                    ? null : contract.getFreelancer().getPayoutAccount();
+            if (payoutAccount == null) {
+                throw new BusinessRuleException("Freelancer payout account is not available.");
+            }
 
             String key = (idempotencyKey == null || idempotencyKey.isBlank())
                     ? "milestone-" + milestoneId
@@ -56,10 +61,6 @@ public class PaymentController extends BaseController {
             String gatewayRef = gateway.createCharge(milestoneId, milestone.getAmount(), key);
             contract.approveMilestone(milestoneId, gatewayRef, clock);
 
-            PayoutAccount payoutAccount = contract.getFreelancer() == null ? null : contract.getFreelancer().getPayoutAccount();
-            if (payoutAccount == null) {
-                throw new BusinessRuleException("Freelancer payout account is not available.");
-            }
             gateway.requestPayout(payoutAccount, milestone.getAmount());
 
             contracts.save(contract);

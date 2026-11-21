@@ -51,8 +51,10 @@ public class RegisterScreen extends Screen {
                     passwordField.getText()
             );
             config.auth().submitRegistration(data);
-            String code = config.email().getLastCode(emailField.getText());
-            message.setText("Verification code sent. Dev code: " + (code == null ? "(unavailable)" : code));
+            String code = config.email() == null ? null : config.email().getLastCode(emailField.getText());
+            message.setText(code == null
+                    ? "Verification code sent. Check the configured inbox."
+                    : "Verification code sent. Demo code: " + code);
         }));
 
         Button verifyButton = new Button("Verify and register");
