@@ -4,7 +4,9 @@ import gigverse.bl.dto.RegistrationData;
 import gigverse.config.AppConfig;
 import gigverse.ui.Navigator;
 import gigverse.ui.Screen;
+import gigverse.ui.Theme;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -49,7 +51,8 @@ public class RegisterScreen extends Screen {
                     passwordField.getText()
             );
             config.auth().submitRegistration(data);
-            message.setText("Verification code sent. Enter the code to complete registration.");
+            String code = config.email().getLastCode(emailField.getText());
+            message.setText("Verification code sent. Dev code: " + (code == null ? "(unavailable)" : code));
         }));
 
         Button verifyButton = new Button("Verify and register");
@@ -62,8 +65,8 @@ public class RegisterScreen extends Screen {
         backButton.setOnAction(e -> nav.go(new LoginScreen(nav, config)));
 
         GridPane form = new GridPane();
-        form.setHgap(10);
-        form.setVgap(10);
+        form.setHgap(12);
+        form.setVgap(12);
         form.addRow(0, new Label("Name"), nameField);
         form.addRow(1, new Label("University email"), emailField);
         form.addRow(2, new Label("Roll number"), rollNoField);
@@ -71,9 +74,32 @@ public class RegisterScreen extends Screen {
         form.addRow(4, new Label("Password"), passwordField);
         form.addRow(5, new Label("Verification code"), codeField);
 
-        VBox actions = new VBox(8, sendCodeButton, verifyButton, backButton, message);
-        VBox root = new VBox(12, new Label("Register"), form, actions);
-        root.setPadding(new Insets(20));
+        Label title = new Label("Create your account");
+        Theme.styleTitle(title);
+        Label subtitle = new Label(config.isDevelopmentEnrollment()
+                ? "Development mode: NUST/FAST enrollment is bypassed. Do not use real accounts."
+                : "Verify your university enrollment and start using GigVerse.");
+        Theme.styleSubtitle(subtitle);
+        if (config.isDevelopmentEnrollment()) {
+            Theme.styleWarning(subtitle);
+        }
+        Theme.styleSubtitle(message);
+
+        VBox actions = new VBox(10, sendCodeButton, verifyButton, backButton);
+        actions.setAlignment(Pos.CENTER);
+        sendCodeButton.setMaxWidth(Double.MAX_VALUE);
+        verifyButton.setMaxWidth(Double.MAX_VALUE);
+        backButton.setMaxWidth(Double.MAX_VALUE);
+
+        VBox card = new VBox(16, title, subtitle, form, actions, message);
+        card.setMaxWidth(520);
+        card.setPadding(new Insets(30));
+        Theme.styleCard(card);
+
+        VBox root = new VBox(card);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(24));
+        root.setBackground(Theme.background(Theme.CANVAS, 0));
         return root;
     }
 }

@@ -94,7 +94,7 @@ db.password=gigverse_pw
 jwt.secret=change-me-to-a-long-random-string-at-least-32-chars
 gateway=mock          # mock | stripe
 email=mock            # mock | smtp
-enrollment=mock       # mock | api
+enrollment=feed       # feed | dev-email-only | api
 milestone.minDays=2
 gig.expiryDays=30
 ```
@@ -200,7 +200,7 @@ All controllers extend an abstract `BaseController` (delta) that provides `requi
 | Interface | Operations | Adapter (as in D5) | Demo implementation |
 |---|---|---|---|
 | `EmailVerificationService` | `sendVerificationCode(email)`, `verifyCode(email, code) : boolean` | `ThirdPartyEmailVerifier` | Mock: creates a 6-digit code, keeps it in memory, shows it in a "Demo inbox" dialog |
-| `EnrollmentService` | `confirmEnrollment(universityId) : LocalDate` (semester end; throws if not enrolled) | `UniversityEnrollmentClient` | Reads table `UNI_ENROLLMENT_FEED` (stands in for the university's system) |
+| `EnrollmentService` | `confirmEnrollment(universityId, rollNo, email) : LocalDate` (semester end; throws if no current matching enrollment) | `UniversityEnrollmentClient` | Reads the verified Oracle `UNI_ENROLLMENT_FEED` |
 | `PaymentGateway` | `getFeeAndCheckoutUrl(amount)`, `createCharge(milestoneId, amount, key) : String`, `requestPayout(account, amount)` | `GatewayAdapter` | Sandbox: returns `TXN-<uuid>`; card number ending `0000` simulates decline |
 | `TokenService` | `issueToken(userId, roles, validUntil) : String`, `validateToken(token) : UUID` | `JwtTokenService` | Real (java-jwt, HMAC256) |
 
@@ -612,7 +612,9 @@ public class AuthController extends BaseController {              // UC2 login
         Student s = students.findByEmailOrId(emailOrId.trim()).orElseThrow(() -> new AuthenticationException("Invalid credentials."));
         if (!s.verifyPassword(password)) throw new AuthenticationException("Invalid credentials.");
         if (!s.isEnrollmentValid(clock)) {                        // extension 5a
-            LocalDate until = enrollment.confirmEnrollment(s.getUniversityId());   // throws NotEnrolledException -> 5b
+            LocalDate until = enrollment.confirmEnrollment(
+                s.getUniversityId(), s.getUniversityRollNo(), s.getUniversityEmail()
+            );                                                                      // throws NotEnrolledException -> 5b
             s.extendValidity(until); students.save(s);
         }
         session.start(tokens.issueToken(s.getUserId(), List.of("CLIENT", "FREELANCER"), s.getEnrollmentValidUntil()));
@@ -811,7 +813,8 @@ CREATE TABLE reviews (
   created_at    TIMESTAMP    NOT NULL,
   CONSTRAINT uq_review_once UNIQUE (contract_id, reviewer_id)
 );
--- stands in for the university's own system (read only by UniversityEnrollmentClient)
+-- populated by an authorized administrator from verified university records;
+-- read only by UniversityEnrollmentClient
 CREATE TABLE uni_enrollment_feed (
   university_id VARCHAR2(20), university_roll_no VARCHAR2(30), university_email VARCHAR2(120),
   semester_end DATE NOT NULL, enrolled NUMBER(1) NOT NULL,
@@ -857,11 +860,21 @@ CREATE INDEX ix_reviews_reviewee   ON reviews (reviewee_id);
 | MILESTONES | UC9 add | UC9/UC10 | state transitions | **UC9 remove draft milestone** (P1) |
 | SUBMISSIONS, PAYMENTS, REVIEWS | UC10, UC11, UC12 | contract screen | - | - |
 
-### 8.4 Seed data (`DataSeeder`, run once with a menu item or `--seed` argument)
-- 1 university (`UNI01`, domain `university.edu` - replace with yours), 10 skills (Java, Python, Graphic Design, Video Editing, Writing, Web Design, SQL, Data Entry, Photography, Translation).
-- 5 students (password `Passw0rd!`, stored with BCrypt): `ali` (freelancer: Java, SQL), `sara` (freelancer: Graphic Design, Web Design), `omar` (client), `hina` (client + freelancer: Writing), `zain` (**enrollment expired** in the past, still in feed - proves login extension 5a), plus one row in `uni_enrollment_feed` for a **not-enrolled** student - proves registration extension 9a.
-- Demo states to pre-create: (a) an OPEN gig with 2 bids, (b) a gig posted 29 days ago (shows expiry in the demo by moving the clock), (c) a contract in PENDING_AGREEMENT with proposed milestones, (d) an ACTIVE contract with one milestone SUBMITTED, (e) a COMPLETED contract with no reviews yet.
-- Because B's use cases (UC7-UC12) depend on A's data (gigs, bids), the seeder lets both members work in parallel from hour one.
+### 8.4 Seed and enrollment data
+- `DataSeeder` inserts the NUST and FAST university/domain records and the skill catalog. It does not create student enrollment records.
+- `uni_enrollment_feed` must be populated by an authorized administrator from verified NUST/FAST records. Registration and enrollment renewal match university ID, exact roll number, case-insensitive university email, `enrolled = 1`, and a semester end date that has not passed.
+- `enrollment=dev-email-only` is a development-only bypass limited to NUST and FAST. It accepts any non-empty roll number after the configured email code check and assigns a six-month demo validity. The current mock email adapter displays its code in the UI, so this mode does not verify student status or real email ownership and must not be used with production data.
+- Example for one verified record (replace every placeholder with authoritative data):
+
+```sql
+INSERT INTO uni_enrollment_feed
+  (university_id, university_roll_no, university_email, semester_end, enrolled)
+VALUES
+  ('NUST', '<verified-roll-number>', '<verified-email@nust.edu.pk>', DATE '2027-06-30', 1);
+COMMIT;
+```
+
+For FAST, use university ID `FAST` and an official `@nu.edu.pk` address. Do not insert records based only on a supplied email domain; confirm enrollment with the university first. Existing records are not deleted by the seeder.
 
 ---
 
@@ -886,10 +899,10 @@ Owners: **A** = Member A, **B** = Member B (section 13). Priority P0 unless stat
 | UC12 Review | B | `ReviewScreen` -> `ReviewController.submitReview` |
 
 ### UC1 Register and verify (A)
-- **Flow (D5 SD):** `submitRegistration(regData)` -> `Validator` (name, university email on `emailDomain`, roll no pattern, program, password strength >= 8 with letter+digit) -> `students.existsByEmailOrId` -> `emailService.sendVerificationCode(email)` -> screen shows code field. `enterVerificationCode(code)` -> `emailService.verifyCode` -> `enrollment.confirmEnrollment(rollNo)` -> `university.createStudent(data, semesterEnd)` (**Creator**; hashes password with BCrypt, `UUID.randomUUID()`, creates both profiles) -> `students.save(s)` in one transaction.
+- **Flow (D5 SD):** `submitRegistration(regData)` -> `Validator` (name, university email on `emailDomain`, roll no pattern, program, password strength >= 8 with letter+digit) -> `students.existsByEmailOrId` -> `emailService.sendVerificationCode(email)` -> screen shows code field. `enterVerificationCode(code)` -> `emailService.verifyCode` -> `enrollment.confirmEnrollment(universityId, rollNo, email)` checks the verified Oracle feed -> `university.createStudent(data, semesterEnd)` (**Creator**; hashes password with BCrypt, `UUID.randomUUID()`, creates both profiles) -> `students.save(s)` in one transaction.
 - **Extensions -> exceptions:** 4a `ValidationException`; 5a `DuplicateException` (offer Login); 6a/8a `ExternalServiceException` / wrong code (allow resend); 9a `NotEnrolledException`; 9b `ExternalServiceException`; 10a UUID collision (loop once); 10b `RepositoryException` (rollback).
-- **Mock behaviour:** `ThirdPartyEmailVerifier` stores `email -> code`; the UI shows a "Demo inbox" dialog with the code.
-- **Done when:** a new student appears in `STUDENTS` + both profile tables with a BCrypt hash and a UUID; a student missing from `uni_enrollment_feed` is rejected.
+- **Email behaviour:** with `email=mock`, the UI shows the development verification code. The enrollment check is not mocked in `enrollment=feed`; it requires a current row matching university, roll number, and email.
+- **Done when:** a student with a verified current feed row appears in `STUDENTS` + both profile tables with a BCrypt hash and UUID; absent, mismatched, inactive, or expired enrollment rows are rejected.
 
 ### UC2 Login and validate enrollment (A)
 - Code in 7.6. Add `LoginAttemptTracker` (in-memory, 3 fails -> 5-minute lock, extension 4a) as P1.

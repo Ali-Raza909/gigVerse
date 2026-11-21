@@ -40,6 +40,8 @@ public final class AppConfig {
     private final PaymentController paymentController;
     private final ReviewController reviewController;
     private final SessionContext sessionContext;
+    private final gigverse.integration.MockEmailVerificationService mockEmailService;
+    private final boolean developmentEnrollment;
 
     private AppConfig(AuthController authController,
                       ProfileController profileController,
@@ -48,7 +50,9 @@ public final class AppConfig {
                       ContractController contractController,
                       PaymentController paymentController,
                       ReviewController reviewController,
-                      SessionContext sessionContext) {
+                      SessionContext sessionContext,
+                      gigverse.integration.MockEmailVerificationService mockEmailService,
+                      boolean developmentEnrollment) {
         this.authController = authController;
         this.profileController = profileController;
         this.gigController = gigController;
@@ -57,6 +61,8 @@ public final class AppConfig {
         this.paymentController = paymentController;
         this.reviewController = reviewController;
         this.sessionContext = sessionContext;
+        this.mockEmailService = mockEmailService;
+        this.developmentEnrollment = developmentEnrollment;
     }
 
     public static AppConfig load() {
@@ -74,7 +80,10 @@ public final class AppConfig {
 
         TokenService tokenService = new JwtTokenService(properties.getProperty("jwt.secret"), clock);
         EmailVerificationService emailService = ServiceFactory.email(properties);
-        EnrollmentService enrollmentService = ServiceFactory.enrollment(properties, db);
+        gigverse.integration.MockEmailVerificationService mockEmailService =
+                emailService instanceof gigverse.integration.MockEmailVerificationService m ? m : null;
+        boolean developmentEnrollment = "dev-email-only".equalsIgnoreCase(properties.getProperty("enrollment", ""));
+        EnrollmentService enrollmentService = ServiceFactory.enrollment(properties, db, clock);
         PaymentGateway paymentGateway = ServiceFactory.gateway(properties);
 
         SessionContext session = new SessionContext(tokenService);
@@ -99,7 +108,7 @@ public final class AppConfig {
         PaymentController paymentController = new PaymentController(session, contracts, paymentGateway, clock, db);
         ReviewController reviewController = new ReviewController(session, contracts, reviews, clock, db);
 
-        return new AppConfig(auth, profileController, gigController, bidController, contractController, paymentController, reviewController, session);
+        return new AppConfig(auth, profileController, gigController, bidController, contractController, paymentController, reviewController, session, mockEmailService, developmentEnrollment);
     }
 
     public AuthController auth() {
@@ -132,5 +141,13 @@ public final class AppConfig {
 
     public SessionContext session() {
         return sessionContext;
+    }
+
+    public gigverse.integration.MockEmailVerificationService email() {
+        return mockEmailService;
+    }
+
+    public boolean isDevelopmentEnrollment() {
+        return developmentEnrollment;
     }
 }

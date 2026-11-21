@@ -16,6 +16,8 @@ public class App extends Application {
         nav.go(new LoginScreen(nav, config));
 
         Scene scene = new Scene(nav.root(), 1100, 720);
+        stage.setMinWidth(760);
+        stage.setMinHeight(560);
         stage.setTitle("GigVerse");
         stage.setScene(scene);
         stage.show();

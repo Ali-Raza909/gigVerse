@@ -7,8 +7,11 @@ import gigverse.bl.spi.PaymentGateway;
 import gigverse.db.Database;
 import gigverse.integration.MockEmailVerificationService;
 import gigverse.integration.MockPaymentGateway;
+import gigverse.integration.DevelopmentEnrollmentService;
+import gigverse.integration.SafepayGatewayAdapter;
 import gigverse.integration.UniversityEnrollmentClient;
 
+import java.time.Clock;
 import java.util.Properties;
 
 public final class ServiceFactory {
@@ -25,9 +28,11 @@ public final class ServiceFactory {
         };
     }
 
-    public static EnrollmentService enrollment(Properties properties, Database db) {
+    public static EnrollmentService enrollment(Properties properties, Database db, Clock clock) {
         String mode = value(properties, "enrollment", "mock");
         return switch (mode) {
+            case "dev-email-only" -> new DevelopmentEnrollmentService(clock);
+            case "feed" -> new UniversityEnrollmentClient(db);
             case "mock" -> new UniversityEnrollmentClient(db);
             case "api" -> throw new GigVerseException("API enrollment adapter is not implemented yet.");
             default -> throw new GigVerseException("Unsupported enrollment adapter: " + mode);
@@ -38,7 +43,7 @@ public final class ServiceFactory {
         String mode = value(properties, "gateway", "mock");
         return switch (mode) {
             case "mock" -> new MockPaymentGateway();
-            case "safepay" -> throw new GigVerseException("Safepay gateway adapter is not implemented yet.");
+            case "safepay" -> new SafepayGatewayAdapter(properties);
             default -> throw new GigVerseException("Unsupported payment gateway: " + mode);
         };
     }

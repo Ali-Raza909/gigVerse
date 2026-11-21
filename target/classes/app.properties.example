@@ -1,0 +1,17 @@
+db.url=jdbc:oracle:thin:@//localhost:1521/XEPDB1
+db.user=gigverse
+db.password=change-me
+jwt.secret=change-me-to-a-long-random-string-at-least-32-chars
+gateway=mock          # mock | safepay
+email=mock            # mock | smtp
+enrollment=feed       # feed | api
+milestone.minDays=2
+gig.expiryDays=30
+
+# Safepay (sandbox)
+safepay.baseUrl=https://sandbox.api.getsafepay.com
+safepay.secretKey=replace-with-safepay-secret-key
+safepay.publicKey=replace-with-safepay-public-key
+safepay.currency=PKR
+safepay.returnUrl=https://example.com/safepay/return
+safepay.cancelUrl=https://example.com/safepay/cancel

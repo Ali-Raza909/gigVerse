@@ -3,7 +3,9 @@ package gigverse.ui.screens;
 import gigverse.config.AppConfig;
 import gigverse.ui.Navigator;
 import gigverse.ui.Screen;
+import gigverse.ui.Theme;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -36,13 +38,32 @@ public class LoginScreen extends Screen {
         registerButton.setOnAction(e -> nav.go(new RegisterScreen(nav, config)));
 
         GridPane form = new GridPane();
-        form.setHgap(10);
-        form.setVgap(10);
+        form.setHgap(12);
+        form.setVgap(14);
         form.addRow(0, new Label("Email or ID"), emailOrIdField);
         form.addRow(1, new Label("Password"), passwordField);
 
-        VBox root = new VBox(12, new Label("GigVerse Login"), form, loginButton, registerButton);
-        root.setPadding(new Insets(20));
+        Label title = new Label("Welcome back");
+        Theme.styleTitle(title);
+        Label subtitle = new Label("Sign in to manage gigs, contracts and payments.");
+        Theme.styleSubtitle(subtitle);
+
+        VBox actions = new VBox(10, loginButton, registerButton);
+        actions.setAlignment(Pos.CENTER);
+        loginButton.setMaxWidth(Double.MAX_VALUE);
+        registerButton.setMaxWidth(Double.MAX_VALUE);
+
+        VBox card = new VBox(18, title, subtitle, form, actions);
+        Theme.styleCard(card);
+        card.setAlignment(Pos.CENTER);
+        card.setMaxWidth(440);
+        card.setPadding(new Insets(32));
+
+        VBox root = new VBox(card);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(40));
+        root.setFillWidth(true);
+        root.setBackground(Theme.background(Theme.CANVAS, 0));
         return root;
     }
 }

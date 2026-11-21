@@ -19,13 +19,16 @@ public class UniversityEnrollmentClient implements EnrollmentService {
     }
 
     @Override
-    public LocalDate confirmEnrollment(String universityId, String universityRollNo) {
+    public LocalDate confirmEnrollment(String universityId, String universityRollNo, String universityEmail) {
         String sql = "SELECT semester_end, enrolled FROM uni_enrollment_feed "
-                + "WHERE university_id = ? AND university_roll_no = ?";
+                + "WHERE university_id = ? AND university_roll_no = ? "
+                + "AND LOWER(university_email) = LOWER(?) "
+                + "AND enrolled = 1 AND semester_end >= TRUNC(SYSDATE)";
         return db.withConnection(connection -> {
             try (PreparedStatement ps = connection.prepareStatement(sql)) {
                 ps.setString(1, universityId);
                 ps.setString(2, universityRollNo);
+                ps.setString(3, universityEmail);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         throw new NotEnrolledException("Student is not enrolled for the current semester.");

@@ -109,7 +109,8 @@ public class AuthController extends BaseController {
 
         LocalDate semesterEnd = enrollmentService.confirmEnrollment(
                 pendingUniversity.getUniversityId(),
-                pendingRegistration.universityRollNo()
+                pendingRegistration.universityRollNo(),
+                pendingRegistration.universityEmail()
         );
         if (semesterEnd == null) {
             throw new NotEnrolledException("Student is not enrolled for the current semester.");
@@ -143,7 +144,8 @@ public class AuthController extends BaseController {
         if (!student.isEnrollmentValid(clock)) {
             LocalDate semesterEnd = enrollmentService.confirmEnrollment(
                     student.getUniversityId(),
-                    student.getUniversityRollNo()
+                    student.getUniversityRollNo(),
+                    student.getUniversityEmail()
             );
             uow.transactional(() -> {
                 student.extendValidity(semesterEnd);

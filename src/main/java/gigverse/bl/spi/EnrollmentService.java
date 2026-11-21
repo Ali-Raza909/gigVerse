@@ -4,5 +4,5 @@ import java.time.LocalDate;
 
 public interface EnrollmentService {
 
-    LocalDate confirmEnrollment(String universityId, String universityRollNo);
+    LocalDate confirmEnrollment(String universityId, String universityRollNo, String universityEmail);
 }
