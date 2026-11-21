@@ -36,12 +36,13 @@ public class ContractController extends BaseController {
     }
 
     public ContractSummary confirmBidAcceptance(Long bidId) {
-        requireCurrentUser();
+        UUID userId = requireCurrentUser();
         if (bidId == null) {
             throw new NotFoundException("Bid not found.");
         }
         Contract contract = contracts.findByBid(bidId)
                 .orElseThrow(() -> new NotFoundException("Contract not found."));
+        requireParticipant(contract, userId);
         this.currentContractId = contract.getContractId();
         return ContractSummary.from(contract);
     }
@@ -65,7 +66,7 @@ public class ContractController extends BaseController {
         return uow.transactional(() -> {
             Contract contract = requireContract(id);
             requireClient(contract, userId);
-            BigDecimal remaining = contract.addMilestone(data);
+            BigDecimal remaining = contract.addMilestone(data, milestoneMinDays);
             contracts.save(contract);
             this.currentContractId = contract.getContractId();
             return remaining;
@@ -82,6 +83,27 @@ public class ContractController extends BaseController {
             contracts.save(contract);
             this.currentContractId = contract.getContractId();
             return null;
+        });
+    }
+
+    public java.util.List<ContractSummary> myContracts() {
+        return contracts.findForUser(requireCurrentUser()).stream().map(ContractSummary::from).toList();
+    }
+
+    public java.util.List<gigverse.bl.dto.MilestoneView> milestones(Long contractId) {
+        UUID userId = requireCurrentUser();
+        Contract contract = requireContract(contractId);
+        requireParticipant(contract, userId);
+        return contract.getMilestones().stream().map(gigverse.bl.dto.MilestoneView::from).toList();
+    }
+
+    public void removeDraft(Long contractId, long milestoneId) {
+        UUID userId = requireCurrentUser();
+        uow.transactional(() -> {
+            Contract contract = requireContract(contractId);
+            requireClient(contract, userId);
+            contract.removeDraft(milestoneId);
+            contracts.save(contract);
         });
     }
 

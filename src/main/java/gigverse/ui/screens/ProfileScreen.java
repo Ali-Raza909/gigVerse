@@ -30,6 +30,7 @@ public class ProfileScreen extends Screen {
     private final ListView<String> portfolioList = new ListView<>();
     private final ListView<String> skillsList = new ListView<>();
     private final Label payoutLabel = new Label();
+    private final Label ratingLabel = new Label();
     private final Label availableSkillsLabel = new Label();
 
     public ProfileScreen(Navigator nav, AppConfig config) {
@@ -144,6 +145,7 @@ public class ProfileScreen extends Screen {
 
         VBox root = new VBox(10,
                 new Label("Freelancer Profile / Portfolio"),
+                ratingLabel,
                 new Label("Portfolio items"), portfolioList,
                 itemForm, saveItemButton,
                 new HBox(8, deleteIdField, deleteButton),
@@ -160,6 +162,8 @@ public class ProfileScreen extends Screen {
     private void refresh() {
         run(() -> {
             FreelancerProfile profile = config.profile().openPortfolio();
+            ratingLabel.setText(profile.getRatingCount() == 0 ? "No freelancer reviews yet."
+                    : String.format("Freelancer rating: %.2f / 5 (%d reviews)", profile.getAverageRating(), profile.getRatingCount()));
 
             portfolioList.getItems().setAll(profile.getPortfolio().stream()
                     .map(this::formatPortfolioItem)

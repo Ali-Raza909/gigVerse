@@ -14,17 +14,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Map;
 import java.util.Properties;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class SafepayGatewayAdapter implements PaymentGateway {
 
-    private static final Pattern TOKEN_PATTERN = Pattern.compile("\"token\"\\s*:\\s*\"([^\"]+)\"");
-    private static final Pattern TRACKER_TOKEN_PATTERN = Pattern.compile("\"tracker\"\\s*:\\s*\\{.*?\"token\"\\s*:\\s*\"([^\"]+)\"", Pattern.DOTALL);
-    private static final Pattern STATE_PATTERN = Pattern.compile("\"state\"\\s*:\\s*\"([^\"]+)\"");
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
 
     private final HttpClient http;
     private final String baseUrl;
@@ -33,7 +27,7 @@ public class SafepayGatewayAdapter implements PaymentGateway {
     private final String currency;
     private final String returnUrl;
     private final String cancelUrl;
-    private final Map<String, String> chargeByKey = new ConcurrentHashMap<>();
+
 
     public SafepayGatewayAdapter(Properties properties) {
         this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build(), properties);
@@ -50,8 +44,10 @@ public class SafepayGatewayAdapter implements PaymentGateway {
     }
 
     @Override
-    public String getFeeAndCheckoutUrl(BigDecimal amount) {
-        String tracker = createTracker(amount);
+    public String provider() { return "safepay"; }
+
+    @Override
+    public String checkoutInfo(String tracker, BigDecimal amount) {
         String authToken = createAuthToken();
         String checkout = baseUrl + "/embedded/?tracker=" + encode(tracker)
                 + "&tbt=" + encode(authToken)
@@ -63,33 +59,22 @@ public class SafepayGatewayAdapter implements PaymentGateway {
     }
 
     @Override
-    public String createCharge(Long milestoneId, BigDecimal amount, String idempotencyKey) {
-        String key = (idempotencyKey == null || idempotencyKey.isBlank())
-                ? "milestone-" + milestoneId
-                : idempotencyKey.trim();
-        String existing = chargeByKey.get(key);
-        if (existing != null) {
-            return existing;
+    public void confirmPayment(String tracker, BigDecimal amount, boolean simulateDecline) {
+        var data = responseData(send("GET", "/order/v1/" + encode(tracker), null, secretKey, null));
+        if (!"TRACKER_ENDED".equals(data.path("state").asText()) || !publicKey.equals(data.path("client").asText())) {
+            throw new ExternalServiceException("Checkout has not been paid. Complete the existing checkout and retry.");
         }
-
-        String tracker = createTracker(amount);
-        String state = fetchTrackerState(tracker);
-        if ("PAID".equalsIgnoreCase(state) || "COMPLETED".equalsIgnoreCase(state) || "AUTHORIZED".equalsIgnoreCase(state)) {
-            chargeByKey.putIfAbsent(key, tracker);
-            return chargeByKey.get(key);
-        }
-        throw new ExternalServiceException("Safepay payment not completed. Tracker " + tracker + " state " + state + ". Complete checkout in browser, then click Approve and pay again.");
     }
 
     @Override
-    public void requestPayout(PayoutAccount account, BigDecimal amount) {
+    public void requestPayout(String tracker, PayoutAccount account, BigDecimal amount) {
         if (account == null) {
             throw new ExternalServiceException("Freelancer payout account is missing.");
         }
         // Safepay payout/settlement is merchant-account specific; record intent for demo/sandbox flow.
     }
 
-    private String createTracker(BigDecimal amount) {
+    public String createTracker(long milestoneId, BigDecimal amount) {
         long minorAmount = amount.setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact();
         String body = "{"
                 + "\"merchant_api_key\":\"" + escape(publicKey) + "\","
@@ -102,28 +87,26 @@ public class SafepayGatewayAdapter implements PaymentGateway {
                 + "\"is_implicit\":false,"
                 + "\"include_fees\":false"
                 + "}";
-        String response = send("POST", "/order/v1/init", body, secretKey, null);
-        String token = find(response, TRACKER_TOKEN_PATTERN, TOKEN_PATTERN);
-        if (token == null || token.isBlank()) {
-            throw new ExternalServiceException("Safepay did not return a tracker token.");
-        }
-        return token;
+        String response = send("POST", "/order/payments/v3/", body, secretKey, null);
+        return requiredToken(responseData(response).path("tracker"));
     }
 
     private String createAuthToken() {
-        String response = send("POST", "/client/passport/v1/token", "{}", secretKey, null);
-        String token = find(response, TOKEN_PATTERN);
-        if (token == null || token.isBlank()) {
-            throw new ExternalServiceException("Safepay did not return an auth token.");
-        }
-        return token;
+        return requiredToken(responseData(send("POST", "/client/passport/v1/token", "{}", secretKey, null)));
     }
 
-    private String fetchTrackerState(String tracker) {
-        String path = "/reporter/api/v1/payments/" + encode(tracker);
-        String response = send("GET", path, null, secretKey, null);
-        String state = find(response, STATE_PATTERN);
-        return state == null ? "UNKNOWN" : state.toUpperCase();
+    private static com.fasterxml.jackson.databind.JsonNode responseData(String response) {
+        try {
+            return JSON.readTree(response).path("data");
+        } catch (IOException e) {
+            throw new ExternalServiceException("Safepay returned an invalid response.", e);
+        }
+    }
+
+    private static String requiredToken(com.fasterxml.jackson.databind.JsonNode node) {
+        String token = node.path("token").asText("");
+        if (token.isBlank()) throw new ExternalServiceException("Safepay did not return a token.");
+        return token;
     }
 
     private String send(String method, String path, String body, String bearer, String idempotencyKey) {
@@ -132,7 +115,7 @@ public class SafepayGatewayAdapter implements PaymentGateway {
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/json");
         if (bearer != null && !bearer.isBlank()) {
-            builder.header("Authorization", "Bearer " + bearer);
+            builder.header("X-SFPY-MERCHANT-SECRET", bearer);
         }
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             builder.header("Idempotency-Key", idempotencyKey);
@@ -175,16 +158,6 @@ public class SafepayGatewayAdapter implements PaymentGateway {
 
     private static String escape(String value) {
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-
-    private static String find(String text, Pattern... patterns) {
-        for (Pattern pattern : patterns) {
-            Matcher matcher = pattern.matcher(text);
-            if (matcher.find()) {
-                return matcher.group(1);
-            }
-        }
-        return null;
     }
 
     private static String snippet(String body) {

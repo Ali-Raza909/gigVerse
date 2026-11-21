@@ -9,8 +9,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 public class PaymentScreen extends Screen {
@@ -26,33 +24,40 @@ public class PaymentScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField milestoneIdField = new TextField();
-        milestoneIdField.setPromptText("Milestone ID");
-        TextField idempotencyKeyField = new TextField();
-        idempotencyKeyField.setPromptText("Optional idempotency key");
-
-        Button loadButton = new Button("Open submitted milestone");
+        ContractMilestones picker = new ContractMilestones(config.contracts());
+        picker.onMilestoneChange(() -> {
+            detailsArea.clear();
+            statusLabel.setText("");
+        });
+        Button loadButton = new Button("Review submitted work");
         loadButton.setOnAction(e -> run(() -> {
-            PaymentSummary summary = config.payments().openSubmittedMilestone(parseLong(milestoneIdField.getText()));
+            PaymentSummary summary = config.payments().openSubmittedMilestone(picker.milestoneId());
             detailsArea.setText(formatSummary(summary));
-            statusLabel.setText("Payment summary loaded.");
+            statusLabel.setText("");
         }));
-
-        Button approveButton = new Button("Approve and pay");
+        Button revise = new Button("Request changes");
+        revise.setOnAction(e -> run(() -> {
+            config.payments().requestRevision(picker.milestoneId());
+            picker.refresh();
+            detailsArea.clear();
+            statusLabel.setText("Changes requested.");
+        }));
+        Button checkout = new Button("Start / reopen checkout");
+        checkout.setOnAction(e -> run(() ->
+                detailsArea.setText(config.payments().startCheckout(picker.milestoneId()))));
+        var card = new javafx.scene.control.ComboBox<String>();
+        card.getItems().addAll("Approved demo card", "Declined demo card (0000)");
+        card.getSelectionModel().selectFirst();
+        Button approveButton = new Button("Confirm payment / retry payout");
         approveButton.setOnAction(e -> run(() -> {
-            String key = idempotencyKeyField.getText();
-            config.payments().approveAndPay(parseLong(milestoneIdField.getText()), key == null || key.isBlank() ? null : key.trim());
-            statusLabel.setText("Milestone approved and payment processed.");
+            config.payments().approveAndPay(picker.milestoneId(), card.getSelectionModel().getSelectedIndex() == 1);
+            picker.refresh();
+            detailsArea.clear();
+            statusLabel.setText("Payment recorded and sandbox payout processed.");
         }));
 
         Button backButton = new Button("Back");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
-
-        GridPane form = new GridPane();
-        form.setHgap(8);
-        form.setVgap(8);
-        form.addRow(0, new Label("Milestone ID"), milestoneIdField, loadButton);
-        form.addRow(1, new Label("Idempotency key"), idempotencyKeyField);
 
         detailsArea.setPrefRowCount(6);
         detailsArea.setEditable(false);
@@ -60,13 +65,14 @@ public class PaymentScreen extends Screen {
 
         VBox root = new VBox(10,
                 new Label("Approve and Pay"),
-                form,
+                picker, loadButton, revise, checkout,
                 approveButton,
                 statusLabel,
                 new Label("Details"),
                 detailsArea,
                 backButton
         );
+        if (config.payments().isMock()) root.getChildren().add(root.getChildren().indexOf(approveButton), card);
         root.setPadding(new Insets(16));
         return root;
     }
@@ -75,13 +81,7 @@ public class PaymentScreen extends Screen {
         return "Milestone #" + summary.milestoneId()
                 + "\nTitle: " + summary.milestoneTitle()
                 + "\nAmount: " + summary.amount()
-                + "\nCheckout/Fee info: " + summary.feeAndCheckoutInfo();
-    }
-
-    private Long parseLong(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return Long.parseLong(value.trim());
+                + "\nDeliverable: " + summary.deliverable() + "\nNotes: " + (summary.notes() == null ? "" : summary.notes())
+                + "\nStatus: " + summary.status();
     }
 }

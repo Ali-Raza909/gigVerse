@@ -81,10 +81,8 @@ public class Gig {
         return bid;
     }
 
-    public Bid acceptBid(long bidId) {
-        if (status != GigStatus.OPEN) {
-            throw new BusinessRuleException("This gig is not open.");
-        }
+    public Bid acceptBid(long bidId, Clock clock) {
+        requireOpen(clock);
         Bid chosen = bids.stream()
                 .filter(b -> Objects.equals(b.getBidId(), bidId))
                 .findFirst()

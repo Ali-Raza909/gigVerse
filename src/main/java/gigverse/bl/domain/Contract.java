@@ -54,25 +54,47 @@ public class Contract {
         return contract;
     }
 
-    public BigDecimal addMilestone(MilestoneData data) {
+    public BigDecimal addMilestone(MilestoneData data, int minDays) {
         if (status != ContractStatus.PENDING_AGREEMENT) {
             throw new BusinessRuleException("Milestones can only be changed before the contract is active.");
         }
         if (milestones.size() >= 10) {
             throw new BusinessRuleException("A contract can have at most 10 milestones.");
         }
-        if (data == null || data.amount() == null) {
-            throw new BusinessRuleException("Milestone amount is required.");
+        if (milestones.stream().anyMatch(m -> m.getStatus() != MilestoneStatus.DRAFT)) {
+            throw new BusinessRuleException("Only a draft schedule can be changed.");
+        }
+        if (data == null || data.amount() == null || data.amount().signum() <= 0
+                || data.amount().stripTrailingZeros().scale() > 2) {
+            throw new BusinessRuleException("Enter a positive milestone amount with at most two decimal places.");
+        }
+        if (data.title() == null || data.title().isBlank() || data.title().length() > 100
+                || (data.description() != null && data.description().length() > 500)) {
+            throw new BusinessRuleException("Enter a title (up to 100 characters) and a description of up to 500 characters.");
+        }
+        LocalDate due = data.dueDate();
+        if (due == null || due.isAfter(deadline) || due.isBefore(createdDate.toLocalDate().plusDays(minDays))
+                || milestones.stream().anyMatch(m -> Math.abs(m.getDueDate().toEpochDay() - due.toEpochDay()) < minDays)) {
+            throw new BusinessRuleException("Choose a date within the deadline and at least " + minDays
+                    + " days from contract creation and other milestones.");
         }
         BigDecimal allocated = allocatedAmount();
         BigDecimal remaining = agreedAmount.subtract(allocated);
         if (allocated.add(data.amount()).compareTo(agreedAmount) > 0) {
             throw new BusinessRuleException("Amounts exceed the contract amount.");
         }
-        Milestone milestone = new Milestone(null, this, milestones.size() + 1, data.title(), data.description(),
+        Milestone milestone = new Milestone(null, this, milestones.stream().mapToInt(Milestone::getSeqNo).max().orElse(0) + 1, data.title(), data.description(),
                 data.dueDate(), data.amount());
         milestones.add(milestone);
         return remaining.subtract(data.amount());
+    }
+
+    public void removeDraft(long milestoneId) {
+        Milestone m = findMilestone(milestoneId);
+        if (status != ContractStatus.PENDING_AGREEMENT || m.getStatus() != MilestoneStatus.DRAFT) {
+            throw new BusinessRuleException("Only draft milestones can be removed.");
+        }
+        milestones.remove(m);
     }
 
     public void proposeMilestones(int minDays) {

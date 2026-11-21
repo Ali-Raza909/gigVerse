@@ -24,33 +24,19 @@ public class SubmitWorkScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField contractIdField = new TextField();
-        contractIdField.setPromptText("Contract ID");
-        TextField milestoneIdField = new TextField();
-        milestoneIdField.setPromptText("Milestone ID");
+        ContractMilestones picker = new ContractMilestones(config.contracts());
         TextField deliverableField = new TextField();
         TextArea notesField = new TextArea();
         notesField.setPrefRowCount(4);
 
-        Button openContractButton = new Button("Open contract");
-        openContractButton.setOnAction(e -> run(() -> {
-            config.contracts().openContract(parseLong(contractIdField.getText()));
-            statusLabel.setText("Contract opened.");
-        }));
-
-        Button startSubmissionButton = new Button("Start submission");
-        startSubmissionButton.setOnAction(e -> run(() -> {
-            config.contracts().startSubmission(parseLong(milestoneIdField.getText()));
-            statusLabel.setText("Submission started for milestone.");
-        }));
-
         Button submitWorkButton = new Button("Submit work");
         submitWorkButton.setOnAction(e -> run(() -> {
             config.contracts().submitWork(
-                    parseLong(milestoneIdField.getText()),
+                    picker.milestoneId(),
                     deliverableField.getText(),
                     notesField.getText()
             );
+            picker.refresh();
             statusLabel.setText("Work submitted.");
             deliverableField.clear();
             notesField.clear();
@@ -62,10 +48,9 @@ public class SubmitWorkScreen extends Screen {
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
-        form.addRow(0, new Label("Contract ID"), contractIdField, openContractButton);
-        form.addRow(1, new Label("Milestone ID"), milestoneIdField, startSubmissionButton);
-        form.addRow(2, new Label("Deliverable"), deliverableField);
-        form.addRow(3, new Label("Notes"), notesField);
+        form.add(picker, 0, 0, 2, 1);
+        form.addRow(1, new Label("Deliverable"), deliverableField);
+        form.addRow(2, new Label("Notes"), notesField);
 
         VBox root = new VBox(10,
                 new Label("Submit Work"),
@@ -78,10 +63,4 @@ public class SubmitWorkScreen extends Screen {
         return root;
     }
 
-    private Long parseLong(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return Long.parseLong(value.trim());
-    }
 }

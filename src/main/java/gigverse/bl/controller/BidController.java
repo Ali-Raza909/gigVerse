@@ -70,6 +70,10 @@ public class BidController extends BaseController {
                 .maxLength("proposalMessage", data.proposalMessage(), 1000)
                 .throwIfInvalid();
 
+        uow.transactional(() -> placeBid(userId, data));
+    }
+
+    private void placeBid(UUID userId, BidData data) {
         Gig gig = gigs.findById(currentGigId)
                 .orElseThrow(() -> new NotFoundException("Gig not found."));
         Student student = students.findById(userId)
@@ -79,6 +83,9 @@ public class BidController extends BaseController {
             throw new BusinessRuleException("Freelancer profile not found.");
         }
 
+        if (!student.getUniversityId().equals(gig.getUniversityId()) || !gig.matches(freelancer.getSkills())) {
+            throw new BusinessRuleException("This gig is outside your university or skills.");
+        }
         if (data.amount() != null && gig.getBudgetMax() != null
                 && data.amount().compareTo(gig.getBudgetMax()) > 0 && !data.confirmedAboveBudget()) {
             throw new BusinessRuleException("Bid amount is above the gig budget. Please confirm to continue.");
@@ -117,7 +124,15 @@ public class BidController extends BaseController {
         }
         return uow.transactional(() -> {
             Gig gig = requireCurrentOwnedGig(userId);
-            Bid accepted = gig.acceptBid(bidId);
+            Bid accepted = gig.acceptBid(bidId, clock);
+            Student bidder = students.findById(accepted.getFreelancer().getUserId())
+                    .orElseThrow(() -> new NotFoundException("Bidder no longer exists."));
+            if (bidder.getStatus() != gigverse.bl.domain.StudentStatus.VERIFIED || !bidder.isEnrollmentValid(clock)) {
+                throw new BusinessRuleException("The bidder must have active enrollment.");
+            }
+            if (bidder.getFreelancerProfile() == null || !bidder.getFreelancerProfile().hasPayoutAccount()) {
+                throw new BusinessRuleException("The bidder must add a payout account before acceptance.");
+            }
             Contract contract = accepted.createContract(clock);
             gigs.save(gig);
             contracts.save(contract);

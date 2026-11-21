@@ -64,7 +64,7 @@ public class Student {
             throw new BusinessRuleException("Enrollment validity date cannot move backwards.");
         }
         this.enrollmentValidUntil = newValidUntil;
-        this.status = StudentStatus.VERIFIED;
+
     }
 
     public void deactivate() {

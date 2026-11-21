@@ -42,6 +42,12 @@ public class OracleGigRepository implements GigRepository {
     @Override
     public Optional<Gig> findById(Long gigId) {
         return db.withConnection(c -> {
+            if (db.inTransaction()) {
+                try (PreparedStatement lock = c.prepareStatement("SELECT gig_id FROM gigs WHERE gig_id = ? FOR UPDATE")) {
+                    lock.setLong(1, gigId);
+                    try (ResultSet rows = lock.executeQuery()) { rows.next(); }
+                }
+            }
             Gig gig = loadGig(c, gigId);
             return Optional.ofNullable(gig);
         });
@@ -95,27 +101,19 @@ public class OracleGigRepository implements GigRepository {
                             BigDecimal budgetMin,
                             BigDecimal budgetMax,
                             GigSortOrder sortOrder) {
-        boolean hasSkills = skills != null && !skills.isEmpty();
+        if (skills == null || skills.isEmpty()) return List.of();
         StringBuilder sql = new StringBuilder();
         List<Object> params = new ArrayList<>();
 
-        if (hasSkills) {
-            sql.append("SELECT g.gig_id, COUNT(DISTINCT gs.skill_id) AS match_count ")
+        sql.append("SELECT g.gig_id, COUNT(DISTINCT gs.skill_id) AS match_count ")
                .append("FROM gigs g JOIN gig_skills gs ON gs.gig_id = g.gig_id ")
                .append("WHERE g.status = 'OPEN' AND g.expiry_date > SYSTIMESTAMP ")
                .append("AND g.university_id = ? AND g.client_id <> ? ")
                .append("AND gs.skill_id IN (").append(placeholders(skills.size())).append(") ");
-            params.add(universityId);
-            params.add(excludeClient == null ? "" : excludeClient.toString());
-            for (Skill skill : skills) {
-                params.add(skill.getSkillId());
-            }
-        } else {
-            sql.append("SELECT g.gig_id, 0 AS match_count FROM gigs g ")
-               .append("WHERE g.status = 'OPEN' AND g.expiry_date > SYSTIMESTAMP ")
-               .append("AND g.university_id = ? AND g.client_id <> ? ");
-            params.add(universityId);
-            params.add(excludeClient == null ? "" : excludeClient.toString());
+        params.add(universityId);
+        params.add(excludeClient == null ? "" : excludeClient.toString());
+        for (Skill skill : skills) {
+            params.add(skill.getSkillId());
         }
 
         if (keyword != null && !keyword.trim().isEmpty()) {
@@ -137,17 +135,9 @@ public class OracleGigRepository implements GigRepository {
             params.add(budgetMax);
         }
 
-        if (hasSkills) {
-            sql.append("GROUP BY g.gig_id, g.posted_date, g.budget_max, g.deadline ");
-        }
-
+        sql.append("GROUP BY g.gig_id, g.posted_date, g.budget_max, g.deadline ");
         GigSortOrder order = sortOrder == null ? GigSortOrder.NEWEST : sortOrder;
-        if (!hasSkills && order == GigSortOrder.MATCH_COUNT) {
-            order = GigSortOrder.NEWEST;
-        }
         sql.append("ORDER BY ").append(order.orderByClause());
-
-        final GigSortOrder effectiveOrder = order;
         return db.withConnection(c -> {
             List<Long> ids = new ArrayList<>();
             try (PreparedStatement ps = c.prepareStatement(sql.toString())) {
@@ -197,7 +187,7 @@ public class OracleGigRepository implements GigRepository {
 
     @Override
     public void save(Gig gig) {
-        db.withConnection(c -> {
+        db.transactional(() -> db.withConnection(c -> {
             if (gig.getGigId() == null) {
                 insertGig(c, gig);
             } else {
@@ -206,6 +196,29 @@ public class OracleGigRepository implements GigRepository {
             saveGigSkills(c, gig);
             saveBids(c, gig);
             return null;
+        }));
+    }
+
+    @Override
+    public List<Gig> findForClient(UUID userId) {
+        return findUserGigs("SELECT gig_id FROM gigs WHERE client_id = ? ORDER BY gig_id DESC", userId);
+    }
+
+    @Override
+    public List<Gig> findForBidder(UUID userId) {
+        return findUserGigs("SELECT gig_id FROM bids WHERE freelancer_id = ? ORDER BY bid_id DESC", userId);
+    }
+
+    private List<Gig> findUserGigs(String query, UUID userId) {
+        return db.withConnection(c -> {
+            List<Gig> result = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(query)) {
+                ps.setString(1, userId.toString());
+                try (ResultSet rows = ps.executeQuery()) {
+                    while (rows.next()) result.add(loadGig(c, rows.getLong(1)));
+                }
+            }
+            return result;
         });
     }
 

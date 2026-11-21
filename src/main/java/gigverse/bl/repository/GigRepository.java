@@ -28,5 +28,9 @@ public interface GigRepository {
 
     List<Gig> findOpenExpired(Clock clock);
 
+    List<Gig> findForClient(UUID userId);
+
+    List<Gig> findForBidder(UUID userId);
+
     void save(Gig gig);
 }

@@ -11,7 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
@@ -29,8 +29,7 @@ public class MilestonesScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField contractIdField = new TextField();
-        contractIdField.setPromptText("Contract ID");
+        ContractMilestones picker = new ContractMilestones(config.contracts());
         TextField titleField = new TextField();
         TextArea descriptionField = new TextArea();
         descriptionField.setPrefRowCount(3);
@@ -40,7 +39,7 @@ public class MilestonesScreen extends Screen {
 
         Button addButton = new Button("Add milestone");
         addButton.setOnAction(e -> run(() -> {
-            Long contractId = parseLong(contractIdField.getText());
+            Long contractId = picker.contractId();
             MilestoneData data = new MilestoneData(
                     titleField.getText(),
                     descriptionField.getText(),
@@ -48,6 +47,7 @@ public class MilestonesScreen extends Screen {
                     parseDecimal(amountField.getText())
             );
             BigDecimal remaining = config.contracts().addMilestone(contractId, data);
+            picker.refresh();
             statusLabel.setText("Milestone added. Remaining amount: " + remaining);
             titleField.clear();
             descriptionField.clear();
@@ -55,21 +55,31 @@ public class MilestonesScreen extends Screen {
             amountField.clear();
         }));
 
+        Button removeButton = new Button("Remove selected draft");
+        removeButton.setOnAction(e -> run(() -> {
+            config.contracts().removeDraft(picker.contractId(), picker.milestoneId());
+            picker.refresh();
+            statusLabel.setText("Draft removed.");
+        }));
+
         Button proposeButton = new Button("Propose milestones");
         proposeButton.setOnAction(e -> run(() -> {
-            config.contracts().proposeMilestones(parseLong(contractIdField.getText()));
+            config.contracts().proposeMilestones(picker.contractId());
+            picker.refresh();
             statusLabel.setText("Milestones proposed.");
         }));
 
         Button reviewButton = new Button("Review proposed");
         reviewButton.setOnAction(e -> run(() -> {
-            config.contracts().reviewProposedMilestones(parseLong(contractIdField.getText()));
+            config.contracts().reviewProposedMilestones(picker.contractId());
+            picker.refresh();
             statusLabel.setText("Proposed milestones ready for review.");
         }));
 
         Button agreeButton = new Button("Agree milestones");
         agreeButton.setOnAction(e -> run(() -> {
-            config.contracts().agreeMilestones(parseLong(contractIdField.getText()));
+            config.contracts().agreeMilestones(picker.contractId());
+            picker.refresh();
             statusLabel.setText("Milestones agreed.");
         }));
 
@@ -79,13 +89,13 @@ public class MilestonesScreen extends Screen {
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
-        form.addRow(0, new Label("Contract ID"), contractIdField);
+        form.add(picker, 0, 0, 2, 1);
         form.addRow(1, new Label("Title"), titleField);
         form.addRow(2, new Label("Description"), descriptionField);
         form.addRow(3, new Label("Due date"), dueDateField);
         form.addRow(4, new Label("Amount"), amountField);
 
-        HBox actions = new HBox(8, addButton, proposeButton, reviewButton, agreeButton, backButton);
+        FlowPane actions = new FlowPane(8, 8, addButton, removeButton, proposeButton, reviewButton, agreeButton, backButton);
 
         VBox root = new VBox(10,
                 new Label("Milestones"),
@@ -95,13 +105,6 @@ public class MilestonesScreen extends Screen {
         );
         root.setPadding(new Insets(16));
         return root;
-    }
-
-    private Long parseLong(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return Long.parseLong(value.trim());
     }
 
     private LocalDate parseDate(String value) {

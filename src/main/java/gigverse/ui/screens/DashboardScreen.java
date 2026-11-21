@@ -21,6 +21,17 @@ public class DashboardScreen extends Screen {
         this.config = config;
     }
 
+    private void showReport(String title, String text) {
+        var dialog = new javafx.scene.control.Dialog<Void>();
+        dialog.setTitle(title);
+        var report = new javafx.scene.control.TextArea(text);
+        report.setEditable(false);
+        report.setPrefSize(640, 380);
+        dialog.getDialogPane().setContent(report);
+        dialog.getDialogPane().getButtonTypes().add(javafx.scene.control.ButtonType.CLOSE);
+        dialog.showAndWait();
+    }
+
     @Override
     protected Parent buildContent() {
         Label title = new Label("Your GigVerse workspace");
@@ -38,6 +49,21 @@ public class DashboardScreen extends Screen {
 
         Button browseGigsButton = new Button("Browse / Search Gigs");
         browseGigsButton.setOnAction(e -> nav.go(new BrowseGigsScreen(nav, config)));
+
+        Button myWork = new Button("My Gigs / My Bids");
+        myWork.setOnAction(e -> run(() -> {
+            var gigs = config.gigs().myGigs().stream()
+                    .map(g -> "#" + g.gigId() + "  " + g.title() + " | " + g.status()).toList();
+            showReport("My Gigs / My Bids", "My gigs\n" + String.join("\n", gigs)
+                    + "\n\nMy bids\n" + String.join("\n", config.gigs().myBids()));
+        }));
+        var employees = new javafx.scene.control.MenuItem("University Employees (D4)");
+        employees.setOnAction(e -> {
+            var manager = new gigverse.employee.EmployeeManager();
+            manager.loadSampleData();
+            showReport("University employees", manager.report());
+        });
+        var help = new javafx.scene.control.MenuButton("Help", null, employees);
 
         Button reviewBidsButton = new Button("Review Bids");
         reviewBidsButton.setOnAction(e -> nav.go(new BidsReviewScreen(nav, config)));
@@ -67,7 +93,7 @@ public class DashboardScreen extends Screen {
         cards.setHgap(14);
         cards.setVgap(14);
         Button[] buttons = {profileButton, postGigButton, browseGigsButton, reviewBidsButton,
-                contractButton, milestonesButton, submitWorkButton, paymentButton, reviewButton};
+                contractButton, milestonesButton, submitWorkButton, paymentButton, reviewButton, myWork};
         for (int i = 0; i < buttons.length; i++) {
             Button button = buttons[i];
             button.setMinHeight(76);
@@ -83,7 +109,7 @@ public class DashboardScreen extends Screen {
         VBox logoutBox = new VBox(logoutButton);
         logoutBox.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox root = new VBox(24, heading, cards, logoutBox);
+        VBox root = new VBox(24, heading, cards, help, logoutBox);
         root.setPadding(new Insets(28));
         return root;
     }

@@ -40,6 +40,7 @@ public class OracleContractRepository implements ContractRepository {
     public Optional<Contract> findById(Long contractId) {
         String sql = baseSelect() + " WHERE c.contract_id = ?";
         return db.withConnection(connection -> {
+            lockContract(connection, contractId);
             try (PreparedStatement ps = connection.prepareStatement(sql)) {
                 ps.setLong(1, contractId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -84,6 +85,7 @@ public class OracleContractRepository implements ContractRepository {
             if (contractId == null) {
                 return Optional.empty();
             }
+            lockContract(connection, contractId);
             String csql = baseSelect() + " WHERE c.contract_id = ?";
             try (PreparedStatement ps = connection.prepareStatement(csql)) {
                 ps.setLong(1, contractId);
@@ -129,6 +131,14 @@ public class OracleContractRepository implements ContractRepository {
             syncGigStatus(connection, contract);
             return null;
         });
+    }
+
+    private void lockContract(Connection connection, long id) throws SQLException {
+        if (!db.inTransaction()) return;
+        try (PreparedStatement lock = connection.prepareStatement("SELECT contract_id FROM contracts WHERE contract_id = ? FOR UPDATE")) {
+            lock.setLong(1, id);
+            try (ResultSet rows = lock.executeQuery()) { rows.next(); }
+        }
     }
 
     private String baseSelect() {
@@ -422,7 +432,7 @@ public class OracleContractRepository implements ContractRepository {
         String sql = "DELETE FROM milestones WHERE contract_id = ? AND milestone_id NOT IN (" + placeholders + ")";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             int idx = 1;
-            ps.setLong(1, contractId);
+            ps.setLong(idx++, contractId);
             for (Long id : keepIds) {
                 ps.setLong(idx++, id);
             }

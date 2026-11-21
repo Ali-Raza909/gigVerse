@@ -20,6 +20,8 @@ GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW TO gigverse;
 
 On first launch, GigVerse creates the schema and seeds NUST, FAST, and the standard skills. If startup fails, the app now shows the configuration/database error instead of closing silently.
 
+For the guided demo, optionally set `GIGVERSE_DEMO_PASSWORD` in the launch environment to a password of your choice (at least eight characters). In development enrollment mode with the mock gateway, startup creates any missing `omar`, `sara`, and `zain` accounts. Use the account name as the login ID. Sara starts with the Java skill and a demo payout account. Zain starts with expired enrollment for the renewal demo. Existing accounts retain their passwords and profile data. The seeder does not add verified enrollment feed entries.
+
 ## 2. Registration and login
 
 1. Click **Register**.
@@ -75,19 +77,19 @@ Negative checks:
 
 For a full two-user flow, create a second account using another email/roll number, then use one account as the client and the other as the freelancer.
 
-1. As the freelancer, add the required skill and open **Browse / Search Gigs**.
+1. As the freelancer, add the required skill and a payout account, then open **Browse / Search Gigs**.
 2. Select the client gig, click **Place bid**, and submit an amount, delivery days, and proposal.
 3. As the client, open **Review Bids**, enter the gig ID, load bids, select a bid, view it, and accept it.
 4. Confirm that a contract ID is shown and that other pending bids are rejected.
-5. Open **Contract**, load by bid ID, and confirm the contract.
-6. Open **Milestones**, add one or more milestones. The amounts must total the agreed amount.
-7. Propose milestones, review them, and agree to them.
-8. Confirm the contract becomes active after the agreement step.
+5. As the client, open **Milestones**, select the contract, and add the schedule. The amounts must total the agreed amount. Select **Remove selected draft** to correct a draft before proposing.
+6. Propose the milestones. As the freelancer, open **Milestones**, select the same contract, inspect the dates and amounts with **Review proposed**, then select **Agree milestones**.
+7. As the freelancer, open **Contract**, load the accepted bid and select **Confirm contract**. Reload the contract to verify it is active.
+8. Open **My Gigs / My Bids** on the dashboard to check gig IDs, bid IDs and statuses.
 
 Negative checks:
 
 - Duplicate bids are rejected.
-- Amounts above the gig budget and invalid delivery days are rejected.
+- Bidding above the budget requires explicit confirmation. Invalid delivery days are rejected.
 - Milestone totals above or below the agreed contract amount are rejected at proposal time.
 - More than 10 milestones are rejected.
 - Due dates before the minimum interval or after the contract deadline are rejected.
@@ -96,11 +98,11 @@ Negative checks:
 ## 6. Submit, approve, and pay
 
 1. As the freelancer, open **Submit Work**.
-2. Enter the contract and milestone IDs, start submission, and submit a deliverable with notes.
-3. As the client, open **Payments**, enter the submitted milestone ID, and load the payment summary.
-4. Approve and pay with an idempotency key such as `demo-payment-1`.
-5. Repeat the same payment request with the same key and confirm it does not create a second mock charge.
-6. Confirm the milestone becomes paid; after every milestone is paid, confirm the contract and gig complete.
+2. Select the contract and milestone, then submit a deliverable with notes.
+3. As the client, open **Payments**, select the milestone and click **Review submitted work**. Check the deliverable and notes. To test a revision, click **Request changes**, have the freelancer submit again, and review the new submission.
+4. Click **Start / reopen checkout**. In mock mode choose **Declined demo card (0000)**, then **Confirm payment / retry payout**. Verify the milestone remains submitted. Select **Approved demo card** and confirm again.
+5. With the optional Safepay sandbox, complete the displayed checkout URL before confirming. Reopening checkout uses the same tracker. Freelancer payouts are simulated in both demo adapters.
+6. Reselect the paid milestone and repeat confirmation. Verify the same payment remains, then check that the contract and gig complete after all milestones are paid. A pending payout can be retried from this screen.
 
 Negative checks:
 
@@ -108,6 +110,8 @@ Negative checks:
 - Payment cannot be made before work is submitted.
 - A missing freelancer payout account is rejected before the gateway charge is attempted.
 - A paid milestone cannot be paid again.
+
+The automated workflow tests exercise the JDBC repositories against H2 in Oracle compatibility mode. Run the manual checks against Oracle XE to verify the installed database and desktop together.
 
 ## 7. Reviews
 

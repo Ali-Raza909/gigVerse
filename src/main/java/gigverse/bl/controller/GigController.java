@@ -30,17 +30,19 @@ public class GigController extends BaseController {
     private final GigRepository gigs;
     private final Clock clock;
     private final int expiryDays;
+    private final gigverse.bl.repository.UnitOfWork uow;
 
     public GigController(SessionContext session,
                          StudentRepository students,
                          GigRepository gigs,
                          Clock clock,
-                         int expiryDays) {
+                         int expiryDays, gigverse.bl.repository.UnitOfWork uow) {
         super(session);
         this.students = students;
         this.gigs = gigs;
         this.clock = clock;
         this.expiryDays = expiryDays;
+        this.uow = uow;
     }
 
     public void startPostGig() {
@@ -65,6 +67,21 @@ public class GigController extends BaseController {
 
         Gig gig = client.postGig(data, requiredSkills, clock, expiryDays);
         gigs.save(gig);
+    }
+
+    public List<GigDetails> myGigs() {
+        UUID user = requireCurrentUser();
+        expireOpenGigs();
+        return gigs.findForClient(user).stream().map(this::toDetails).toList();
+    }
+
+    public List<String> myBids() {
+        UUID user = requireCurrentUser();
+        expireOpenGigs();
+        return gigs.findForBidder(user).stream().flatMap(gig -> gig.getBids().stream()
+                .filter(bid -> user.equals(bid.getFreelancer().getUserId()))
+                .map(bid -> "Bid #" + bid.getBidId() + " on gig #" + gig.getGigId() + " " + gig.getTitle()
+                        + " | " + bid.getAmount() + " | " + bid.getStatus())).toList();
     }
 
     public List<GigDetails> browseGigs() {
@@ -95,11 +112,14 @@ public class GigController extends BaseController {
         FreelancerProfile freelancer = student.getFreelancerProfile();
         Set<Skill> skills = freelancer == null ? Set.of() : freelancer.getSkills();
 
+        if (skills == null || skills.isEmpty()) {
+            throw new BusinessRuleException("Add skills first.");
+        }
         expireOpenGigs();
         List<Gig> results = gigs.search(
                 student.getUniversityId(),
                 userId,
-                skills == null ? Set.of() : skills,
+                skills,
                 keyword,
                 category,
                 budgetMin,
@@ -110,19 +130,28 @@ public class GigController extends BaseController {
     }
 
     public GigDetails selectGig(Long gigId) {
-        requireCurrentUser();
+        UUID user = requireCurrentUser();
         if (gigId == null) {
             throw new NotFoundException("Gig not found.");
         }
         Gig gig = gigs.findById(gigId)
                 .orElseThrow(() -> new NotFoundException("Gig not found."));
+        Student student = students.findById(user).orElseThrow(() -> new NotFoundException("Student not found."));
+        FreelancerProfile profile = student.getFreelancerProfile();
+        if (!student.getUniversityId().equals(gig.getUniversityId()) || user.equals(gig.getClient().getUserId())
+                || profile == null || profile.getSkills().isEmpty() || !gig.matches(profile.getSkills())) {
+            throw new NotFoundException("Gig not found.");
+        }
+        gig.requireOpen(clock);
         return toDetails(gig);
     }
 
     private void expireOpenGigs() {
         for (Gig expired : gigs.findOpenExpired(clock)) {
-            expired.expire();
-            gigs.save(expired);
+            uow.transactional(() -> gigs.findById(expired.getGigId()).filter(g -> g.isExpired(clock)).ifPresent(g -> {
+                g.expire();
+                gigs.save(g);
+            }));
         }
     }
 

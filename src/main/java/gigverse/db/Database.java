@@ -18,7 +18,7 @@ public final class Database implements UnitOfWork {
     private final String password;
     private final ThreadLocal<Connection> bound = new ThreadLocal<>();
 
-    private Database(Properties properties) {
+    Database(Properties properties) {
         this.url = properties.getProperty("db.url");
         this.user = properties.getProperty("db.user");
         this.password = properties.getProperty("db.password");
@@ -36,6 +36,10 @@ public final class Database implements UnitOfWork {
             throw new IllegalStateException("Database is not initialized.");
         }
         return instance;
+    }
+
+    boolean inTransaction() {
+        return bound.get() != null;
     }
 
     private Connection open() throws SQLException {

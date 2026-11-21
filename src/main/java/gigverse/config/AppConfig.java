@@ -83,6 +83,9 @@ public final class AppConfig {
         gigverse.integration.MockEmailVerificationService mockEmailService =
                 emailService instanceof gigverse.integration.MockEmailVerificationService m ? m : null;
         boolean developmentEnrollment = "dev-email-only".equalsIgnoreCase(properties.getProperty("enrollment", ""));
+        if (developmentEnrollment && "mock".equalsIgnoreCase(properties.getProperty("gateway"))) {
+            DataSeeder.seedDemoStudents(db, System.getenv("GIGVERSE_DEMO_PASSWORD"), clock);
+        }
         EnrollmentService enrollmentService = ServiceFactory.enrollment(properties, db, clock);
         PaymentGateway paymentGateway = ServiceFactory.gateway(properties);
 
@@ -102,10 +105,10 @@ public final class AppConfig {
                 db
         );
         ProfileController profileController = new ProfileController(session, students, clock);
-        GigController gigController = new GigController(session, students, gigs, clock, expiryDays);
+        GigController gigController = new GigController(session, students, gigs, clock, expiryDays, db);
         BidController bidController = new BidController(session, students, gigs, contracts, db, clock);
         ContractController contractController = new ContractController(session, contracts, db, clock, milestoneMinDays);
-        PaymentController paymentController = new PaymentController(session, contracts, paymentGateway, clock, db);
+        PaymentController paymentController = new PaymentController(session, contracts, paymentGateway, clock, db, new gigverse.db.OracleCheckoutRepository(db));
         ReviewController reviewController = new ReviewController(session, contracts, reviews, clock, db);
 
         return new AppConfig(auth, profileController, gigController, bidController, contractController, paymentController, reviewController, session, mockEmailService, developmentEnrollment);

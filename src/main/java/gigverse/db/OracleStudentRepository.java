@@ -71,7 +71,7 @@ public class OracleStudentRepository implements StudentRepository {
 
     @Override
     public void save(Student student) {
-        db.withConnection(c -> {
+        db.transactional(() -> db.withConnection(c -> {
             upsertStudent(c, student);
             upsertClientProfile(c, student.getClientProfile());
             upsertFreelancerProfile(c, student.getFreelancerProfile());
@@ -79,7 +79,7 @@ public class OracleStudentRepository implements StudentRepository {
             saveFreelancerSkills(c, student.getFreelancerProfile());
             savePortfolio(c, student.getFreelancerProfile());
             return null;
-        });
+        }));
     }
 
     @Override

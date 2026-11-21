@@ -141,6 +141,10 @@ public class AuthController extends BaseController {
             throw new AuthenticationException("Invalid credentials.");
         }
 
+        if (student.getStatus() == StudentStatus.INACTIVE) {
+            throw new AuthenticationException("Your account is inactive. Please contact support.");
+        }
+
         if (!student.isEnrollmentValid(clock)) {
             LocalDate semesterEnd = enrollmentService.confirmEnrollment(
                     student.getUniversityId(),
@@ -152,10 +156,6 @@ public class AuthController extends BaseController {
                 students.save(student);
                 return null;
             });
-        }
-
-        if (student.getStatus() == StudentStatus.INACTIVE) {
-            throw new AuthenticationException("Your account is inactive. Please contact support.");
         }
 
         String token = tokenService.issueToken(

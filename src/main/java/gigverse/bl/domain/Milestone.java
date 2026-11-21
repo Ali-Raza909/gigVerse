@@ -74,6 +74,10 @@ public class Milestone {
     }
 
     public void submitWork(String deliverable, String notes, Clock clock) {
+        if (deliverable == null || deliverable.isBlank() || deliverable.length() > 500
+                || (notes != null && notes.length() > 1000)) {
+            throw new gigverse.bl.exception.BusinessRuleException("Enter a deliverable (up to 500 characters) and notes of up to 1000 characters.");
+        }
         MilestoneState next = state.submitWork();
         LocalDateTime now = LocalDateTime.now(clock);
         boolean late = dueDate != null && now.toLocalDate().isAfter(dueDate);
@@ -87,7 +91,7 @@ public class Milestone {
 
     public Payment markPaid(String gatewayRef, Clock clock) {
         MilestoneState next = state.markPaid();
-        this.payment = new Payment(null, amount, LocalDateTime.now(clock), gatewayRef, "PAID");
+        this.payment = new Payment(null, amount, LocalDateTime.now(clock), gatewayRef, "PAYOUT_PENDING");
         state = next;
         return payment;
     }

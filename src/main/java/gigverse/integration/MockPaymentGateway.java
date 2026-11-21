@@ -1,30 +1,27 @@
 package gigverse.integration;
 
 import gigverse.bl.domain.PayoutAccount;
+import gigverse.bl.exception.ExternalServiceException;
 import gigverse.bl.spi.PaymentGateway;
-
 import java.math.BigDecimal;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
-public class MockPaymentGateway implements PaymentGateway {
+public final class MockPaymentGateway implements PaymentGateway {
+    public String provider() { return "mock"; }
 
-    private final Map<String, String> chargesByKey = new ConcurrentHashMap<>();
-
-    @Override
-    public String getFeeAndCheckoutUrl(BigDecimal amount) {
-        return "mock-checkout://pay?amount=" + amount;
+    public String createTracker(long milestoneId, BigDecimal amount) {
+        return "MOCK-" + UUID.randomUUID();
     }
 
-    @Override
-    public String createCharge(Long milestoneId, BigDecimal amount, String idempotencyKey) {
-        return chargesByKey.computeIfAbsent(idempotencyKey,
-                ignored -> "TXN-" + UUID.randomUUID());
+    public String checkoutInfo(String tracker, BigDecimal amount) {
+        return "Demo payment for " + amount;
     }
 
-    @Override
-    public void requestPayout(PayoutAccount account, BigDecimal amount) {
-        // Sandbox: no external payout call in this mock implementation.
+    public void confirmPayment(String tracker, BigDecimal amount, boolean simulateDecline) {
+        if (simulateDecline) throw new ExternalServiceException("Demo card declined. Select the approved card to retry.");
+    }
+
+    public void requestPayout(String tracker, PayoutAccount account, BigDecimal amount) {
+        // No funds move in the demo.
     }
 }
