@@ -5,6 +5,7 @@ gigverse\bl\dto\PaymentSummary.class
 gigverse\bl\domain\PortfolioItem.class
 gigverse\ui\screens\BidScreen.class
 gigverse\ui\screens\DashboardScreen.class
+gigverse\bl\repository\CheckoutRepository$Checkout.class
 gigverse\bl\controller\AuthController.class
 gigverse\ui\screens\RegisterScreen.class
 gigverse\db\SchemaInstaller.class
@@ -15,6 +16,7 @@ gigverse\bl\exception\IllegalStateTransitionException.class
 gigverse\bl\domain\Gig.class
 gigverse\bl\domain\MilestoneStatus$1.class
 gigverse\bl\domain\GigSortOrder$3.class
+gigverse\employee\Staff.class
 gigverse\db\OracleContractRepository.class
 gigverse\ui\screens\ProfileScreen.class
 gigverse\bl\repository\StudentRepository.class
@@ -31,12 +33,14 @@ gigverse\bl\domain\ContractStatus$4.class
 gigverse\ui\screens\PostGigScreen.class
 gigverse\bl\security\SessionContext.class
 gigverse\ui\screens\BrowseGigsScreen.class
+gigverse\employee\Employee.class
 gigverse\db\Database$SqlWork.class
 gigverse\bl\dto\PortfolioItemData.class
 gigverse\bl\dto\GigDetails.class
 gigverse\bl\domain\Review.class
 gigverse\bl\dto\LoginResult.class
 gigverse\bl\domain\BidStatus.class
+gigverse\employee\ResearchAssistant.class
 gigverse\config\PropertiesLoader.class
 gigverse\bl\exception\ExternalServiceException.class
 gigverse\bl\domain\FreelancerProfile.class
@@ -44,9 +48,11 @@ gigverse\bl\domain\MilestoneStatus$4.class
 gigverse\ui\screens\PaymentScreen.class
 gigverse\bl\repository\UnitOfWork.class
 gigverse\bl\domain\Submission.class
+gigverse\db\OracleCheckoutRepository.class
 gigverse\bl\domain\MilestoneStatus$3.class
 gigverse\ui\Navigator.class
 gigverse\ui\Screen.class
+gigverse\ui\screens\ContractMilestones.class
 gigverse\bl\domain\Skill.class
 gigverse\bl\domain\Milestone.class
 gigverse\bl\domain\state\RevisionRequestedState.class
@@ -65,6 +71,7 @@ gigverse\db\OracleStudentRepository.class
 gigverse\ui\screens\MilestonesScreen.class
 gigverse\bl\domain\ContractStatus$2.class
 gigverse\integration\MockPaymentGateway.class
+gigverse\bl\dto\MilestoneView.class
 gigverse\bl\exception\NotEnrolledException.class
 gigverse\bl\domain\University.class
 gigverse\bl\dto\BidView.class
@@ -80,6 +87,7 @@ gigverse\bl\controller\ReviewController.class
 gigverse\bl\exception\AuthorizationException.class
 gigverse\bl\spi\EmailVerificationService.class
 gigverse\db\OracleStudentRepository$Binder.class
+gigverse\bl\repository\CheckoutRepository.class
 gigverse\bl\exception\NotFoundException.class
 gigverse\bl\domain\MilestoneStatus$5.class
 gigverse\bl\exception\DuplicateException.class
@@ -90,6 +98,7 @@ gigverse\bl\validation\Validator.class
 gigverse\bl\domain\state\AbstractMilestoneState.class
 gigverse\bl\domain\ContractStatus.class
 gigverse\bl\repository\GigRepository.class
+gigverse\employee\Faculty.class
 gigverse\bl\exception\BusinessRuleException.class
 gigverse\bl\domain\GigSortOrder$4.class
 gigverse\App.class
@@ -116,6 +125,7 @@ gigverse\bl\repository\ContractRepository.class
 gigverse\bl\spi\PaymentGateway.class
 gigverse\bl\domain\MilestoneStatus$6.class
 gigverse\ui\screens\SubmitWorkScreen.class
+gigverse\employee\EmployeeManager.class
 gigverse\bl\domain\state\AgreedState.class
 gigverse\bl\domain\Contract.class
 gigverse\ui\Theme.class

@@ -60,10 +60,39 @@ public class SafepayGatewayAdapter implements PaymentGateway {
 
     @Override
     public void confirmPayment(String tracker, BigDecimal amount, boolean simulateDecline) {
-        var data = responseData(send("GET", "/order/v1/" + encode(tracker), null, secretKey, null));
-        if (!"TRACKER_ENDED".equals(data.path("state").asText()) || !publicKey.equals(data.path("client").asText())) {
-            throw new ExternalServiceException("Checkout has not been paid. Complete the existing checkout and retry.");
+        com.fasterxml.jackson.databind.JsonNode data = fetchTracker(tracker);
+        String state = data.path("state").asText("");
+        com.fasterxml.jackson.databind.JsonNode clientNode = data.path("client");
+        String client = clientNode.isTextual() ? clientNode.asText("") : clientNode.path("api_key").asText("");
+        boolean paidState = "TRACKER_ENDED".equalsIgnoreCase(state)
+                || "PAID".equalsIgnoreCase(state)
+                || "COMPLETED".equalsIgnoreCase(state);
+        boolean clientOk = client.isBlank() || publicKey.equals(client);
+        if (!paidState || !clientOk) {
+            throw new ExternalServiceException("Checkout not confirmed. tracker=" + tracker + ", state=" + state + ". Complete checkout and retry.");
         }
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode fetchTracker(String tracker) {
+        String[] paths = {
+                "/reporter/api/v1/payments/" + encode(tracker),
+                "/order/v1/" + encode(tracker),
+                "/order/payments/v3/" + encode(tracker)
+        };
+        ExternalServiceException last = null;
+        for (String path : paths) {
+            try {
+                com.fasterxml.jackson.databind.JsonNode root = JSON.readTree(send("GET", path, null, secretKey, null));
+                com.fasterxml.jackson.databind.JsonNode data = root.path("data");
+                if (data.isMissingNode() || data.isNull()) data = root;
+                if (!data.path("state").asText("").isBlank()) return data;
+            } catch (IOException e) {
+                last = new ExternalServiceException("Safepay returned an invalid response: " + e.getMessage(), e);
+            } catch (ExternalServiceException e) {
+                last = e;
+            }
+        }
+        throw last == null ? new ExternalServiceException("Unable to fetch Safepay tracker.") : last;
     }
 
     @Override
@@ -88,25 +117,44 @@ public class SafepayGatewayAdapter implements PaymentGateway {
                 + "\"include_fees\":false"
                 + "}";
         String response = send("POST", "/order/payments/v3/", body, secretKey, null);
-        return requiredToken(responseData(response).path("tracker"));
+        return extractToken(response);
     }
 
     private String createAuthToken() {
-        return requiredToken(responseData(send("POST", "/client/passport/v1/token", "{}", secretKey, null)));
+        String response = send("POST", "/client/passport/v1/token", "{}", secretKey, null);
+        return extractToken(response);
     }
 
     private static com.fasterxml.jackson.databind.JsonNode responseData(String response) {
         try {
             return JSON.readTree(response).path("data");
         } catch (IOException e) {
-            throw new ExternalServiceException("Safepay returned an invalid response.", e);
+            throw new ExternalServiceException("Safepay returned an invalid response: " + snippet(response), e);
         }
     }
 
-    private static String requiredToken(com.fasterxml.jackson.databind.JsonNode node) {
-        String token = node.path("token").asText("");
-        if (token.isBlank()) throw new ExternalServiceException("Safepay did not return a token.");
-        return token;
+    private static String extractToken(String response) {
+        try {
+            com.fasterxml.jackson.databind.JsonNode root = JSON.readTree(response);
+            com.fasterxml.jackson.databind.JsonNode[] candidates = {
+                    root.path("data"),
+                    root.path("data").path("tracker"),
+                    root.path("tracker"),
+                    root
+            };
+            for (com.fasterxml.jackson.databind.JsonNode node : candidates) {
+                if (node.isMissingNode() || node.isNull()) continue;
+                if (node.isTextual()) {
+                    String token = node.asText().trim();
+                    if (!token.isBlank()) return token;
+                }
+                String token = node.path("token").asText("").trim();
+                if (!token.isBlank()) return token;
+            }
+            throw new ExternalServiceException("Safepay did not return a token: " + snippet(response));
+        } catch (IOException e) {
+            throw new ExternalServiceException("Safepay returned an invalid response: " + snippet(response), e);
+        }
     }
 
     private String send(String method, String path, String body, String bearer, String idempotencyKey) {

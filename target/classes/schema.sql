@@ -171,3 +171,10 @@ CREATE INDEX ix_contracts_client    ON contracts (client_id);
 CREATE INDEX ix_contracts_freel     ON contracts (freelancer_id);
 CREATE INDEX ix_milestones_contract ON milestones (contract_id);
 CREATE INDEX ix_reviews_reviewee    ON reviews (reviewee_id);
+
+CREATE TABLE milestone_checkouts (
+  milestone_id NUMBER PRIMARY KEY REFERENCES milestones (milestone_id),
+  provider VARCHAR2(30) NOT NULL,
+  amount NUMBER(10,2) NOT NULL CHECK (amount > 0),
+  tracker VARCHAR2(80) NOT NULL UNIQUE
+);

@@ -45,6 +45,7 @@ C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\GigData.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\GigDetails.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\LoginResult.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\MilestoneData.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\MilestoneView.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\PaymentSummary.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\PortfolioItemData.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\dto\RegistrationData.java
@@ -59,6 +60,7 @@ C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\exception\NotEnrolledEx
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\exception\NotFoundException.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\exception\RepositoryException.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\exception\ValidationException.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\repository\CheckoutRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\repository\ContractRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\repository\GigRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\bl\repository\ReviewRepository.java
@@ -76,12 +78,18 @@ C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\config\PropertiesLoader.ja
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\config\ServiceFactory.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\Database.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\DataSeeder.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleCheckoutRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleContractRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleGigRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleReviewRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleStudentRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleUniversityRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\SchemaInstaller.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\Employee.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\EmployeeManager.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\Faculty.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\ResearchAssistant.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\Staff.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\integration\DevelopmentEnrollmentService.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\integration\JwtTokenService.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\integration\MockEmailVerificationService.java
@@ -94,6 +102,7 @@ C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\Screen.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\BidScreen.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\BidsReviewScreen.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\BrowseGigsScreen.java
+C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\ContractMilestones.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\ContractScreen.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\DashboardScreen.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\ui\screens\LoginScreen.java
