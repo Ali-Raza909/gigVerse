@@ -48,7 +48,7 @@ public class MilestonesScreen extends Screen {
             );
             BigDecimal remaining = config.contracts().addMilestone(contractId, data);
             picker.refresh();
-            statusLabel.setText("Milestone added. Remaining amount: " + remaining);
+            nav.success("Milestone added. Remaining amount: " + remaining);
             titleField.clear();
             descriptionField.clear();
             dueDateField.clear();
@@ -59,14 +59,14 @@ public class MilestonesScreen extends Screen {
         removeButton.setOnAction(e -> run(() -> {
             config.contracts().removeDraft(picker.contractId(), picker.milestoneId());
             picker.refresh();
-            statusLabel.setText("Draft removed.");
+            nav.success("Draft removed.");
         }));
 
         Button proposeButton = new Button("Propose milestones");
         proposeButton.setOnAction(e -> run(() -> {
             config.contracts().proposeMilestones(picker.contractId());
             picker.refresh();
-            statusLabel.setText("Milestones proposed.");
+            nav.success("Milestones proposed.");
         }));
 
         Button reviewButton = new Button("Review proposed");
@@ -80,10 +80,11 @@ public class MilestonesScreen extends Screen {
         agreeButton.setOnAction(e -> run(() -> {
             config.contracts().agreeMilestones(picker.contractId());
             picker.refresh();
-            statusLabel.setText("Milestones agreed.");
+            nav.success("Milestones agreed.");
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();

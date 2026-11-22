@@ -52,6 +52,7 @@ public class RegisterScreen extends Screen {
             );
             config.auth().submitRegistration(data);
             String code = config.email() == null ? null : config.email().getLastCode(emailField.getText());
+            codeField.requestFocus();
             message.setText(code == null
                     ? "Verification code sent. Check the configured inbox."
                     : "Verification code sent. Demo code: " + code);
@@ -61,9 +62,11 @@ public class RegisterScreen extends Screen {
         verifyButton.setOnAction(e -> run(() -> {
             config.auth().enterVerificationCode(codeField.getText());
             nav.go(new LoginScreen(nav, config));
+            nav.success("Account created. Sign in with your university email or roll number.");
         }));
 
         Button backButton = new Button("Back to login");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new LoginScreen(nav, config)));
 
         GridPane form = new GridPane();
@@ -101,7 +104,7 @@ public class RegisterScreen extends Screen {
         VBox root = new VBox(card);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(24));
-        root.setBackground(Theme.background(Theme.CANVAS, 0));
+
         return root;
     }
 }

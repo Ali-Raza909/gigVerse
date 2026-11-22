@@ -34,7 +34,7 @@ public class DashboardScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        Label title = new Label("Your GigVerse workspace");
+        Label title = new Label("Your workspace");
         Theme.styleTitle(title);
         Label hint = new Label("Post work, discover opportunities, and move accepted bids through payment.");
         Theme.styleSubtitle(hint);
@@ -89,28 +89,23 @@ public class DashboardScreen extends Screen {
             nav.go(new LoginScreen(nav, config));
         }));
 
-        GridPane cards = new GridPane();
-        cards.setHgap(14);
-        cards.setVgap(14);
-        Button[] buttons = {profileButton, postGigButton, browseGigsButton, reviewBidsButton,
-                contractButton, milestonesButton, submitWorkButton, paymentButton, reviewButton, myWork};
-        for (int i = 0; i < buttons.length; i++) {
-            Button button = buttons[i];
-            button.setMinHeight(76);
-            button.setWrapText(true);
-            button.setMaxWidth(Double.MAX_VALUE);
-            GridPane.setHgrow(button, javafx.scene.layout.Priority.ALWAYS);
-            cards.add(button, i % 3, i / 3);
-        }
-
         VBox heading = config.isDevelopmentEnrollment()
-                ? new VBox(6, title, hint, developmentWarning)
-                : new VBox(6, title, hint);
-        VBox logoutBox = new VBox(logoutButton);
-        logoutBox.setAlignment(Pos.CENTER_RIGHT);
-
-        VBox root = new VBox(24, heading, cards, help, logoutBox);
+                ? new VBox(6, title, developmentWarning) : new VBox(6, title);
+        var account = new javafx.scene.layout.FlowPane(10, 8, profileButton, help, logoutButton);
+        var root = new VBox(20, heading,
+                section("Find and post work", browseGigsButton, postGigButton, myWork),
+                section("Manage a contract", reviewBidsButton, contractButton, milestonesButton),
+                section("Deliver and settle", submitWorkButton, paymentButton, reviewButton),
+                account);
         root.setPadding(new Insets(28));
         return root;
+    }
+    private VBox section(String title, Button... actions) {
+        var label = new Label(title);
+        label.getStyleClass().add("section-title");
+        var row = new javafx.scene.layout.FlowPane(10, 8, actions);
+        var section = new VBox(10, label, row);
+        section.getStyleClass().add("work-section");
+        return section;
     }
 }

@@ -46,10 +46,11 @@ public class ContractScreen extends Screen {
         confirmButton.setOnAction(e -> run(() -> {
             Long contractId = parseLong(contractIdField.getText());
             config.contracts().confirmContract(contractId);
-            statusLabel.setText("Contract confirmed.");
+            nav.success("Contract confirmed.");
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();

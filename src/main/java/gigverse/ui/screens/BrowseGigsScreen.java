@@ -69,6 +69,7 @@ public class BrowseGigsScreen extends Screen {
         bidButton.setOnAction(e -> run(this::placeBidOnSelected));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane filters = new GridPane();

@@ -68,6 +68,7 @@ public class ProfileScreen extends Screen {
                     parseSkillIds(itemSkillIdsField.getText())
             );
             config.profile().saveItem(data);
+            nav.success("Portfolio item saved.");
             itemIdField.clear();
             titleField.clear();
             descriptionField.clear();
@@ -87,6 +88,7 @@ public class ProfileScreen extends Screen {
                 throw new IllegalArgumentException("Item ID is required.");
             }
             config.profile().deleteItem(id);
+            nav.success("Portfolio item deleted.");
             deleteIdField.clear();
             refresh();
         }));
@@ -107,12 +109,14 @@ public class ProfileScreen extends Screen {
         Button addSkillButton = new Button("Add skill");
         addSkillButton.setOnAction(e -> run(() -> {
             config.profile().addSkill(parseLong(skillIdField.getText()));
+            nav.success("Skill added.");
             skillIdField.clear();
             refresh();
         }));
         Button removeSkillButton = new Button("Remove skill");
         removeSkillButton.setOnAction(e -> run(() -> {
             config.profile().removeSkill(parseLong(skillIdField.getText()));
+            nav.success("Skill removed.");
             skillIdField.clear();
             refresh();
         }));
@@ -127,6 +131,7 @@ public class ProfileScreen extends Screen {
                     accountTitleField.getText(),
                     providerField.getText()
             );
+            nav.success("Payout account saved.");
             refresh();
         }));
 
@@ -138,6 +143,7 @@ public class ProfileScreen extends Screen {
         payoutForm.addRow(2, new Label("Provider"), providerField);
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         portfolioList.setPrefHeight(140);

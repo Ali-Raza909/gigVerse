@@ -73,7 +73,7 @@ public class BidsReviewScreen extends Screen {
             }
             ContractSummary contract = config.bids().acceptBid(selected.bidId());
             detailsArea.setText(formatContract(contract));
-            statusLabel.setText("Bid accepted. Contract #" + contract.contractId() + " created.");
+            nav.success("Bid accepted. Contract #" + contract.contractId() + " created.");
             Long gigId = parseLong(gigIdField.getText());
             if (gigId != null) {
                 currentBids.clear();
@@ -83,6 +83,7 @@ public class BidsReviewScreen extends Screen {
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane top = new GridPane();

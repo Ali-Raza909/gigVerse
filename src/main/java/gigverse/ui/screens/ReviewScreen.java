@@ -41,11 +41,12 @@ public class ReviewScreen extends Screen {
             Long contractId = parseLong(contractIdField.getText());
             Integer rating = ratingBox.getValue();
             config.reviews().submitReview(contractId, rating == null ? 0 : rating, commentField.getText());
-            statusLabel.setText("Review submitted.");
+            nav.success("Review submitted.");
             commentField.clear();
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();

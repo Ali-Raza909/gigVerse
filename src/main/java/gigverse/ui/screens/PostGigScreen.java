@@ -36,25 +36,27 @@ public class PostGigScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        Label availableSkillsLabel = new Label();
-        run(() -> {
-            String skills = config.profile().availableSkills().stream()
-                    .map(s -> s.getSkillId() + "=" + s.getName())
-                    .collect(Collectors.joining(", "));
-            availableSkillsLabel.setText("Available skills: " + (skills.isBlank() ? "(none)" : skills));
-        });
-
         TextField titleField = new TextField();
         TextArea descriptionField = new TextArea();
-        descriptionField.setPrefRowCount(4);
-        TextField categoryField = new TextField();
-        TextField budgetMinField = new TextField();
-        TextField budgetMaxField = new TextField();
-        TextField deadlineField = new TextField();
-        deadlineField.setPromptText("YYYY-MM-DD");
-        TextField skillIdsField = new TextField();
-        skillIdsField.setPromptText("e.g. 1,2");
-
+        descriptionField.setPromptText("Describe the work, the deliverable and any requirements.");
+        descriptionField.setPrefRowCount(6);
+        var count = new Label();
+        count.textProperty().bind(javafx.beans.binding.Bindings.length(descriptionField.textProperty()).asString("%d / 2000"));
+        var categoryField = new TextField();
+        var budgetMinField = new TextField();
+        var budgetMaxField = new TextField();
+        var deadline = new javafx.scene.control.DatePicker();
+        deadline.setEditable(false);
+        var skills = new javafx.scene.layout.FlowPane(14, 8);
+        var selected = new LinkedHashSet<Long>();
+        run(() -> config.profile().availableSkills().forEach(skill -> {
+            var choice = new javafx.scene.control.CheckBox(skill.getName());
+            choice.setOnAction(e -> {
+                if (choice.isSelected()) selected.add(skill.getSkillId());
+                else selected.remove(skill.getSkillId());
+            });
+            skills.getChildren().add(choice);
+        }));
         Button submitButton = new Button("Post gig");
         submitButton.setOnAction(e -> run(() -> {
             GigData data = new GigData(
@@ -63,42 +65,38 @@ public class PostGigScreen extends Screen {
                     categoryField.getText(),
                     parseDecimal(budgetMinField.getText()),
                     parseDecimal(budgetMaxField.getText()),
-                    parseDate(deadlineField.getText()),
-                    parseSkillIds(skillIdsField.getText())
+                    deadline.getValue(),
+                    Set.copyOf(selected)
             );
             config.gigs().submitGig(data);
-            message.setText("Gig posted successfully.");
+            nav.success("Gig posted successfully.");
             titleField.clear();
             descriptionField.clear();
             categoryField.clear();
             budgetMinField.clear();
             budgetMaxField.clear();
-            deadlineField.clear();
-            skillIdsField.clear();
+            deadline.setValue(null);
+            selected.clear();
+            skills.getChildren().forEach(n -> ((javafx.scene.control.CheckBox)n).setSelected(false));
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
-        form.addRow(0, new Label("Title"), titleField);
-        form.addRow(1, new Label("Description"), descriptionField);
-        form.addRow(2, new Label("Category"), categoryField);
-        form.addRow(3, new Label("Budget min"), budgetMinField);
-        form.addRow(4, new Label("Budget max"), budgetMaxField);
-        form.addRow(5, new Label("Deadline"), deadlineField);
-        form.addRow(6, new Label("Required skill IDs"), skillIdsField);
+        form.addRow(0, new Label("Gig title"), titleField);
+        form.addRow(1, new Label("Category"), categoryField);
+        form.addRow(2, new Label("Minimum budget"), budgetMinField);
+        form.addRow(3, new Label("Maximum budget"), budgetMaxField);
+        form.addRow(4, new Label("Deadline"), deadline);
 
-        VBox root = new VBox(10,
-                new Label("Post a Gig"),
-                availableSkillsLabel,
-                form,
-                submitButton,
-                message,
-                backButton
-        );
+        var descriptionLabel = new Label("Description");
+        descriptionLabel.setLabelFor(descriptionField);
+        var root = new VBox(10, new Label("Post a gig"), form, descriptionLabel, descriptionField,
+                count, new Label("Required skills"), skills, new javafx.scene.layout.HBox(10, submitButton, backButton));
         root.setPadding(new Insets(16));
         return root;
     }
@@ -110,24 +108,4 @@ public class PostGigScreen extends Screen {
         return new BigDecimal(value.trim());
     }
 
-    private LocalDate parseDate(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return LocalDate.parse(value.trim());
-    }
-
-    private Set<Long> parseSkillIds(String value) {
-        if (value == null || value.isBlank()) {
-            return Set.of();
-        }
-        Set<Long> ids = new LinkedHashSet<>();
-        for (String part : value.split(",")) {
-            String trimmed = part.trim();
-            if (!trimmed.isEmpty()) {
-                ids.add(Long.parseLong(trimmed));
-            }
-        }
-        return ids;
-    }
 }

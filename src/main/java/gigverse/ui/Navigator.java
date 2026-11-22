@@ -1,44 +1,44 @@
 package gigverse.ui;
 
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.BorderPane;
-import javafx.geometry.Insets;
-import javafx.scene.paint.Color;
+import javafx.scene.control.*;
+import javafx.scene.image.*;
+import javafx.scene.layout.*;
 
 public final class Navigator {
-
     private final BorderPane root = new BorderPane();
+    private final Label notice = new Label();
+    private final HBox banner = new HBox(12);
 
     public Navigator() {
-        root.setBackground(Theme.background(Theme.CANVAS, 0));
-
-        Label brand = new Label("GIGVERSE");
-        brand.setTextFill(Color.WHITE);
-        brand.setFont(javafx.scene.text.Font.font("Segoe UI", javafx.scene.text.FontWeight.BOLD, 17));
-
-        Label subtitle = new Label("Student freelance marketplace");
-        subtitle.setTextFill(Color.web("#C6D9E5"));
-        subtitle.setFont(javafx.scene.text.Font.font("Segoe UI", 12));
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        HBox header = new HBox(10, brand, subtitle, spacer);
-        header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        header.setPadding(new Insets(16, 28, 16, 28));
-        header.setBackground(Theme.background(Theme.INK, 0));
-        root.setTop(header);
+        var logo = new ImageView(new Image(getClass().getResource("/brand/wordmark.png").toExternalForm()));
+        logo.setPreserveRatio(true);
+        logo.setFitWidth(146);
+        logo.setAccessibleText("Gigverse");
+        var header = new HBox(logo);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("masthead");
+        notice.setWrapText(true);
+        notice.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(notice, Priority.ALWAYS);
+        var dismiss = new Button("Dismiss");
+        dismiss.setOnAction(e -> hideNotice());
+        banner.getChildren().addAll(notice, dismiss);
+        banner.setAlignment(Pos.CENTER_LEFT);
+        banner.getStyleClass().add("notice");
+        banner.managedProperty().bind(banner.visibleProperty());
+        hideNotice();
+        root.setTop(new VBox(header, banner));
+        root.getStylesheets().add(getClass().getResource("/brand/theme.css").toExternalForm());
     }
-
-    public void go(Screen screen) {
-        root.setCenter(screen.show());
+    private void hideNotice() { banner.setVisible(false); }
+    public void success(String message) {
+        notice.setText(message);
+        banner.setVisible(true);
+        notice.notifyAccessibleAttributeChanged(javafx.scene.AccessibleAttribute.TEXT);
     }
-
-    public Parent root() {
-        return root;
-    }
+    public void go(Screen screen) { root.setCenter(screen.show()); hideNotice(); }
+    public void showStartup(Parent content) { root.setCenter(content); }
+    public Parent root() { return root; }
 }

@@ -28,13 +28,15 @@ public class LoginScreen extends Screen {
         TextField emailOrIdField = new TextField();
         PasswordField passwordField = new PasswordField();
 
-        Button loginButton = new Button("Login");
+        Button loginButton = new Button("Sign in");
+        loginButton.setDefaultButton(true);
         loginButton.setOnAction(e -> run(() -> {
             config.auth().login(emailOrIdField.getText(), passwordField.getText());
             nav.go(new DashboardScreen(nav, config));
         }));
 
         Button registerButton = new Button("Register");
+        registerButton.getStyleClass().add("secondary");
         registerButton.setOnAction(e -> nav.go(new RegisterScreen(nav, config)));
 
         GridPane form = new GridPane();
@@ -63,7 +65,7 @@ public class LoginScreen extends Screen {
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(40));
         root.setFillWidth(true);
-        root.setBackground(Theme.background(Theme.CANVAS, 0));
+
         return root;
     }
 }

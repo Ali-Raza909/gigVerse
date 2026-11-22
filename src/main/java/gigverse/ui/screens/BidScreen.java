@@ -58,7 +58,7 @@ public class BidScreen extends Screen {
                     confirmAboveBudget.isSelected()
             );
             config.bids().submitBid(data);
-            message.setText("Bid submitted successfully.");
+            nav.success("Bid submitted successfully.");
             amountField.clear();
             deliveryDaysField.clear();
             proposalField.clear();
@@ -66,6 +66,7 @@ public class BidScreen extends Screen {
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new BrowseGigsScreen(nav, config)));
 
         GridPane form = new GridPane();

@@ -37,12 +37,13 @@ public class SubmitWorkScreen extends Screen {
                     notesField.getText()
             );
             picker.refresh();
-            statusLabel.setText("Work submitted.");
+            nav.success("Work submitted.");
             deliverableField.clear();
             notesField.clear();
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();

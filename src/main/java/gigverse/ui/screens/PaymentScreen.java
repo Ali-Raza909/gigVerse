@@ -40,7 +40,7 @@ public class PaymentScreen extends Screen {
             config.payments().requestRevision(picker.milestoneId());
             picker.refresh();
             detailsArea.clear();
-            statusLabel.setText("Changes requested.");
+            nav.success("Changes requested.");
         }));
         Button checkout = new Button("Start / reopen checkout");
         checkout.setOnAction(e -> run(() ->
@@ -53,10 +53,11 @@ public class PaymentScreen extends Screen {
             config.payments().approveAndPay(picker.milestoneId(), card.getSelectionModel().getSelectedIndex() == 1);
             picker.refresh();
             detailsArea.clear();
-            statusLabel.setText("Payment recorded and sandbox payout processed.");
+            nav.success("Payment recorded and sandbox payout processed.");
         }));
 
         Button backButton = new Button("Back");
+        backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         detailsArea.setPrefRowCount(6);

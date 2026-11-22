@@ -20,24 +20,20 @@ public abstract class Screen {
         onShow();
         if (root instanceof javafx.scene.layout.VBox box && !box.getChildren().isEmpty()
                 && box.getChildren().get(0) instanceof Label title
-                && !title.getProperties().containsKey("gigverse.customStyle")) {
+                && !title.getStyleClass().contains("page-title")) {
             Theme.styleTitle(title);
         }
         Theme.apply(root);
         if (root instanceof Region region) {
-            if (region.getBackground() == null) {
-                Theme.styleCard(region);
-            }
-            region.setMaxWidth(1060);
+            region.setMaxWidth(980);
+            region.setMinHeight(Region.USE_PREF_SIZE);
         }
-        ScrollPane scroll = new ScrollPane(root);
+        var frame = new javafx.scene.layout.StackPane(root);
+        frame.setAlignment(javafx.geometry.Pos.TOP_CENTER);
+        frame.getStyleClass().add("page-frame");
+        ScrollPane scroll = new ScrollPane(frame);
         scroll.setFitToWidth(true);
-        scroll.setFitToHeight(true);
-        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        scroll.setPadding(new javafx.geometry.Insets(24));
-        scroll.setBackground(Theme.background(Theme.CANVAS, 0));
-        scroll.setBorder(javafx.scene.layout.Border.EMPTY);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         return scroll;
     }
 

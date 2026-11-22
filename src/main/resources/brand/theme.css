@@ -1,0 +1,29 @@
+.root {
+    -fx-font-family: "Segoe UI"; -fx-font-size: 14px; -fx-background-color: #faf7f1;
+    -fx-text-background-color: #102846; -fx-accent: #163b60; -fx-focus-color: #ae410f;
+    -fx-faint-focus-color: transparent;
+}
+.masthead { -fx-padding: 9 30; -fx-background-color: #f5eee4; -fx-border-color: transparent transparent #cfbdaa transparent; }
+.page-frame { -fx-padding: 20 26; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: #faf7f1; }
+.label { -fx-text-fill: #102846; }
+.page-title { -fx-font-size: 30px; -fx-font-weight: bold; }
+.section-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+.subtitle { -fx-text-fill: #47576a; }
+.warning { -fx-text-fill: #813514; }
+.work-section { -fx-border-color: #d6cec3 transparent transparent transparent; -fx-padding: 12 0 0 0; }
+.paper { -fx-background-color: #fffdfa; -fx-border-color: #d9cfc2; -fx-border-radius: 6; -fx-background-radius: 6; }
+.button, .menu-button { -fx-background-color: #102846; -fx-text-fill: white; -fx-background-radius: 4; -fx-padding: 8 16; -fx-cursor: hand; }
+.menu-button > .label { -fx-text-fill: white; }
+.button:hover, .menu-button:hover { -fx-background-color: #24486a; }
+.button.secondary { -fx-background-color: #e9e3d9; -fx-text-fill: #102846; }
+.button:focused, .menu-button:focused, .check-box:focused .box { -fx-border-color: #b44814; -fx-border-radius: 4; -fx-border-width: 2; }
+.text-field, .text-area, .combo-box-base { -fx-background-color: white; -fx-border-color: #8e9aa5;
+    -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #102846; -fx-prompt-text-fill: #586775; }
+.text-field { -fx-padding: 8 10; }
+.text-area { -fx-padding: 1; }
+.text-area .content { -fx-background-color: white; -fx-padding: 9 10; }
+.text-area:focused, .text-field:focused, .combo-box-base:focused { -fx-border-color: #ac410f; -fx-effect: dropshadow(gaussian, #ffb497, 3, 0.5, 0, 0); }
+.notice { -fx-padding: 9 28; -fx-background-color: #ffecd9; -fx-border-color: transparent transparent #ef6629 transparent; }
+.notice .label { -fx-font-weight: bold; }
+.notice .button { -fx-background-color: transparent; -fx-text-fill: #713516; -fx-underline: true; }
