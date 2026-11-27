@@ -80,17 +80,19 @@ public class PaymentScreen extends Screen {
         checkoutLink.setVisible(false);
         checkoutLink.setManaged(false);
 
-        VBox root = new VBox(10,
-                new Label("Approve and Pay"),
-                picker, loadButton, revise, checkout,
-                approveButton,
-                statusLabel,
-                new Label("Details"),
-                checkoutLink,
-                detailsArea,
-                backButton
-        );
-        if (config.payments().isMock()) root.getChildren().add(root.getChildren().indexOf(approveButton), card);
+        var noMilestone = picker.noMilestone();
+        for (Button action : java.util.List.of(loadButton, revise, checkout, approveButton)) {
+            action.disableProperty().bind(noMilestone);
+        }
+        revise.getStyleClass().add("secondary");
+        var delivery = new VBox(12, new Label("Delivery review"), picker,
+                new javafx.scene.layout.FlowPane(8, 8, loadButton, revise), detailsArea);
+        var settlement = new VBox(12, new Label("Checkout and payout"), checkout, checkoutLink);
+        if (config.payments().isMock()) settlement.getChildren().add(card);
+        settlement.getChildren().addAll(approveButton, statusLabel);
+        delivery.getStyleClass().add("panel");
+        settlement.getStyleClass().add("panel");
+        VBox root = new VBox(14, new Label("Payments"), delivery, settlement, backButton);
         root.setPadding(new Insets(16));
         return root;
     }

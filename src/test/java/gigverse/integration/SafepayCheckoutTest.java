@@ -26,6 +26,8 @@ class SafepayCheckoutTest {
             String response = switch (path) {
                 case "/order/payments/v3/" -> "{\"data\":{\"tracker\":{\"token\":\"track_test\"}}}";
                 case "/client/passport/v1/token" -> "{\"data\":{\"token\":\"checkout-ticket\"}}";
+                case "/reporter/api/v1/payments/track_test" -> paid.get()
+                        ? "{\"data\":{\"client\":\"merchant\",\"state\":\"TRACKER_ENDED\"}}" : "{}";
                 case "/order/v1/track_test" -> "{\"data\":{\"client\":\"merchant\",\"state\":\""
                         + (paid.get() ? "TRACKER_ENDED" : "PENDING") + "\"}}";
                 default -> "{}";
@@ -53,7 +55,8 @@ class SafepayCheckoutTest {
             paid.set(true);
             reopened.confirmPayment(tracker, BigDecimal.TEN, false);
             assertEquals(List.of("POST /order/payments/v3/", "POST /client/passport/v1/token",
-                    "GET /order/v1/track_test", "GET /order/v1/track_test"), calls);
+                    "GET /reporter/api/v1/payments/track_test", "GET /order/v1/track_test",
+                    "GET /reporter/api/v1/payments/track_test"), calls);
         } finally {
             server.stop(0);
         }

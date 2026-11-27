@@ -28,9 +28,10 @@ public class ProfileScreen extends Screen {
     private final AppConfig config;
 
     private final ListView<String> portfolioList = new ListView<>();
-    private final ListView<String> skillsList = new ListView<>();
+    private final ListView<Skill> skillsList = new ListView<>();
     private final Label payoutLabel = new Label();
     private final Label ratingLabel = new Label();
+    private final javafx.scene.control.ComboBox<Skill> availableSkills = new javafx.scene.control.ComboBox<>();
     private final Label availableSkillsLabel = new Label();
 
     public ProfileScreen(Navigator nav, AppConfig config) {
@@ -104,21 +105,22 @@ public class ProfileScreen extends Screen {
         itemForm.addRow(5, new Label("Completion date"), completionDateField);
         itemForm.addRow(6, new Label("Skill IDs"), itemSkillIdsField);
 
-        TextField skillIdField = new TextField();
-        skillIdField.setPromptText("Skill ID");
+        availableSkills.setPromptText("Choose a skill");
         Button addSkillButton = new Button("Add skill");
+        addSkillButton.disableProperty().bind(availableSkills.valueProperty().isNull());
         addSkillButton.setOnAction(e -> run(() -> {
-            config.profile().addSkill(parseLong(skillIdField.getText()));
+            config.profile().addSkill(availableSkills.getValue().getSkillId());
+            refresh();
             nav.success("Skill added.");
-            skillIdField.clear();
-            refresh();
         }));
-        Button removeSkillButton = new Button("Remove skill");
+        Button removeSkillButton = new Button("Remove selected skill");
+        removeSkillButton.getStyleClass().add("secondary");
+        var selectedSkill = skillsList.getSelectionModel().selectedItemProperty();
+        removeSkillButton.disableProperty().bind(selectedSkill.isNull());
         removeSkillButton.setOnAction(e -> run(() -> {
-            config.profile().removeSkill(parseLong(skillIdField.getText()));
-            nav.success("Skill removed.");
-            skillIdField.clear();
+            config.profile().removeSkill(selectedSkill.get().getSkillId());
             refresh();
+            nav.success("Skill removed.");
         }));
 
         TextField accountRefField = new TextField();
@@ -149,18 +151,26 @@ public class ProfileScreen extends Screen {
         portfolioList.setPrefHeight(140);
         skillsList.setPrefHeight(100);
 
-        VBox root = new VBox(10,
-                new Label("Freelancer Profile / Portfolio"),
-                ratingLabel,
-                new Label("Portfolio items"), portfolioList,
-                itemForm, saveItemButton,
-                new HBox(8, deleteIdField, deleteButton),
-                new Label("Skills"), skillsList,
-                availableSkillsLabel,
-                new HBox(8, skillIdField, addSkillButton, removeSkillButton),
-                new Label("Payout account"), payoutLabel, payoutForm, setPayoutButton,
-                backButton
-        );
+        var choosePhoto = new Button("Change photo");
+        choosePhoto.getStyleClass().add("secondary");
+        choosePhoto.setOnAction(e -> run(nav::choosePhoto));
+        var name = new Label(nav.accountName());
+        name.getStyleClass().add("section-title");
+        var identity = new HBox(14, nav.portrait(64), new VBox(3, name, ratingLabel), choosePhoto);
+        identity.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        portfolioList.setPlaceholder(new Label("No projects yet. Add a finished project to your portfolio."));
+        skillsList.setPlaceholder(new Label("Add a skill to discover matching gigs."));
+        var editProject = new javafx.scene.control.TitledPane("Add or edit a project",
+                new VBox(10, itemForm, availableSkillsLabel, saveItemButton, new HBox(8, deleteIdField, deleteButton)));
+        editProject.setExpanded(false);
+        var work = new VBox(12, portfolioList, editProject);
+        var skills = new VBox(12, new HBox(8, availableSkills, addSkillButton), skillsList, removeSkillButton);
+        var payout = new VBox(12, payoutLabel, payoutForm, setPayoutButton);
+        var tabs = new javafx.scene.control.TabPane(new javafx.scene.control.Tab("Portfolio projects", work),
+                new javafx.scene.control.Tab("Skills", skills), new javafx.scene.control.Tab("Payout account", payout));
+        tabs.setTabClosingPolicy(javafx.scene.control.TabPane.TabClosingPolicy.UNAVAILABLE);
+        identity.getStyleClass().add("profile-identity");
+        VBox root = new VBox(16, new Label("My portfolio"), identity, tabs, backButton);
         root.setPadding(new Insets(16));
         return root;
     }
@@ -175,11 +185,11 @@ public class ProfileScreen extends Screen {
                     .map(this::formatPortfolioItem)
                     .collect(Collectors.toList()));
 
-            skillsList.getItems().setAll(profile.getSkills().stream()
-                    .map(s -> s.getSkillId() + ": " + s.getName())
-                    .collect(Collectors.toList()));
-
-            String available = config.profile().availableSkills().stream()
+            skillsList.getItems().setAll(profile.getSkills());
+            var catalog = config.profile().availableSkills();
+            availableSkills.setValue(null);
+            availableSkills.getItems().setAll(catalog.stream().filter(skill -> !profile.getSkills().contains(skill)).toList());
+            String available = catalog.stream()
                     .map(s -> s.getSkillId() + "=" + s.getName())
                     .collect(Collectors.joining(", "));
             availableSkillsLabel.setText("Available skills: " + (available.isBlank() ? "(none)" : available));

@@ -31,6 +31,11 @@ public class ProfileController extends BaseController {
         this.clock = clock;
     }
 
+    public String displayName() {
+        return students.findById(requireCurrentUser()).map(Student::getName)
+                .orElseThrow(() -> new NotFoundException("Student not found."));
+    }
+
     public FreelancerProfile openPortfolio() {
         return requireFreelancerProfile();
     }

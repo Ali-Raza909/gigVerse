@@ -39,33 +39,31 @@ public class LoginScreen extends Screen {
         registerButton.getStyleClass().add("secondary");
         registerButton.setOnAction(e -> nav.go(new RegisterScreen(nav, config)));
 
-        GridPane form = new GridPane();
-        form.setHgap(12);
-        form.setVgap(14);
-        form.addRow(0, new Label("Email or ID"), emailOrIdField);
-        form.addRow(1, new Label("Password"), passwordField);
-
+        Label emailLabel = new Label("University email or roll number");
+        emailLabel.setLabelFor(emailOrIdField);
+        Label passwordLabel = new Label("Password");
+        passwordLabel.setLabelFor(passwordField);
+        var fields = new VBox(7, emailLabel, emailOrIdField, passwordLabel, passwordField);
+        VBox.setMargin(passwordLabel, new Insets(10, 0, 0, 0));
         Label title = new Label("Welcome back");
         Theme.styleTitle(title);
-        Label subtitle = new Label("Sign in to manage gigs, contracts and payments.");
-        Theme.styleSubtitle(subtitle);
-
-        VBox actions = new VBox(10, loginButton, registerButton);
-        actions.setAlignment(Pos.CENTER);
         loginButton.setMaxWidth(Double.MAX_VALUE);
+        registerButton.setText("Create an account");
         registerButton.setMaxWidth(Double.MAX_VALUE);
+        var form = new VBox(19, title, fields, new VBox(8, loginButton, registerButton));
+        form.getStyleClass().add("sign-in-form");
+        form.setAlignment(Pos.CENTER_LEFT);
+        form.setMaxWidth(Double.MAX_VALUE);
 
-        VBox card = new VBox(18, title, subtitle, form, actions);
-        Theme.styleCard(card);
-        card.setAlignment(Pos.CENTER);
-        card.setMaxWidth(440);
-        card.setPadding(new Insets(32));
-
-        VBox root = new VBox(card);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(40));
-        root.setFillWidth(true);
-
-        return root;
+        var poster = new gigverse.ui.ProjectArt("campaign", 340);
+        var spread = new GridPane();
+        var left = new javafx.scene.layout.ColumnConstraints();
+        left.setPercentWidth(48);
+        var right = new javafx.scene.layout.ColumnConstraints();
+        right.setPercentWidth(52);
+        spread.getColumnConstraints().addAll(left, right);
+        spread.addRow(0, poster, form);
+        spread.getStyleClass().add("cover");
+        return spread;
     }
 }

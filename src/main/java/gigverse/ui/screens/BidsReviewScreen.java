@@ -28,9 +28,15 @@ public class BidsReviewScreen extends Screen {
     private final Label statusLabel = new Label();
     private final List<BidView> currentBids = new ArrayList<>();
 
+    private final Long initialGig;
     public BidsReviewScreen(Navigator nav, AppConfig config) {
+        this(nav, config, null);
+    }
+
+    public BidsReviewScreen(Navigator nav, AppConfig config, Long initialGig) {
         super(nav);
         this.config = config;
+        this.initialGig = initialGig;
     }
 
     @Override
@@ -109,6 +115,10 @@ public class BidsReviewScreen extends Screen {
                 detailsArea
         );
         root.setPadding(new Insets(16));
+        if (initialGig != null) {
+            gigIdField.setText(initialGig.toString());
+            loadButton.fire();
+        }
         return root;
     }
 

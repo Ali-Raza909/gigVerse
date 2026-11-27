@@ -76,7 +76,7 @@ public final class PopupWindow {
 
         Scene scene = new Scene(layout);
         if (owner != null && owner.getScene() != null) {
-            scene.getStylesheets().addAll(owner.getScene().getStylesheets());
+            scene.getStylesheets().add(PopupWindow.class.getResource("/brand/theme.css").toExternalForm());
         }
         stage.setScene(scene);
         stage.sizeToScene();

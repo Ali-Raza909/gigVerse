@@ -38,9 +38,14 @@ final class ContractMilestones extends VBox {
         try {
             contracts.getItems().setAll(controller.myContracts());
             contracts.getSelectionModel().selectFirst();
+            if (contracts.getItems().isEmpty()) milestones.setPlaceholder(new Label("Milestones appear here once you have a contract."));
         } catch (GigVerseException ex) {
             ErrorHandler.show(nav, ex);
         }
+    }
+
+    javafx.beans.binding.BooleanBinding noMilestone() {
+        return milestones.getSelectionModel().selectedItemProperty().isNull();
     }
 
     void onMilestoneChange(Runnable action) {

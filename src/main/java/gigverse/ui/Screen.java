@@ -21,10 +21,11 @@ public abstract class Screen {
                 && box.getChildren().get(0) instanceof Label title
                 && !title.getStyleClass().contains("page-title")) {
             Theme.styleTitle(title);
+            root.getStyleClass().add("workspace-sheet");
         }
         Theme.apply(root);
         if (root instanceof Region region) {
-            region.setMaxWidth(980);
+            region.setMaxWidth(1360);
             region.setMinHeight(Region.USE_PREF_SIZE);
         }
         var frame = new javafx.scene.layout.StackPane(root);

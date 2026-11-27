@@ -30,6 +30,7 @@ public class SubmitWorkScreen extends Screen {
         notesField.setPrefRowCount(4);
 
         Button submitWorkButton = new Button("Submit work");
+        submitWorkButton.disableProperty().bind(picker.noMilestone());
         submitWorkButton.setOnAction(e -> run(() -> {
             config.contracts().submitWork(
                     picker.milestoneId(),
@@ -46,6 +47,8 @@ public class SubmitWorkScreen extends Screen {
         backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
+        deliverableField.setPromptText("Link to the finished work");
+        notesField.setPromptText("Tell the client what changed and what to review.");
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
