@@ -18,6 +18,9 @@ public final class Navigator {
     private final VBox rail = new VBox(5);
     private final java.util.Map<Class<?>, Button> destinations = new java.util.HashMap<>();
     private final TextField search = new TextField();
+    private final javafx.beans.property.DoubleProperty railWidth = new javafx.beans.property.SimpleDoubleProperty(184);
+    private final java.util.prefs.Preferences preferences = java.util.prefs.Preferences.userNodeForPackage(Navigator.class);
+    private final javafx.beans.property.BooleanProperty dark = new javafx.beans.property.SimpleBooleanProperty();
     private AppConfig config;
     private final AccountPortrait portrait = new AccountPortrait();
     private final Label accountName = new Label();
@@ -28,10 +31,14 @@ public final class Navigator {
     public void choosePhoto() { portrait.choose(ownerWindow()); }
 
     public Navigator() {
-        publicHeader.getChildren().add(brand());
+        var headerSpace = new Region();
+        HBox.setHgrow(headerSpace, Priority.ALWAYS);
+        publicHeader.setAlignment(Pos.CENTER_LEFT);
+        publicHeader.getChildren().addAll(brand(false), headerSpace, themeButton());
         publicHeader.getStyleClass().add("public-header");
         root.setTop(publicHeader);
         rail.getStyleClass().add("rail");
+        search.managedProperty().bind(search.visibleProperty());
         search.setPromptText("Search gigs by keyword");
         search.setAccessibleText("Search gigs by keyword");
         search.setPrefColumnCount(24);
@@ -47,19 +54,43 @@ public final class Navigator {
         profile.setAccessibleText("My profile");
         profile.getStyleClass().add("account-button");
         profile.setOnAction(e -> go(new ProfileScreen(this, config)));
-        var bar = new HBox(12, search, spacer, profile);
+        var bar = new HBox(12, search, spacer, themeButton(), profile);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("utility-bar");
         workspace.setTop(bar);
         root.getStylesheets().add(getClass().getResource("/brand/theme.css").toExternalForm());
+        String night = getClass().getResource("/brand/dark.css").toExternalForm();
+        dark.addListener((obs, previous, enabled) -> {
+            if (enabled) root.getStylesheets().add(night);
+            else root.getStylesheets().remove(night);
+            preferences.putBoolean("dark-theme", enabled);
+        });
+        dark.set(preferences.getBoolean("dark-theme", false));
     }
 
-    private Label brand() {
-        var star = new Label("✦");
-        star.getStyleClass().add("brand-star");
-        var brand = new Label("GigVerse", star);
-        brand.getStyleClass().add("rail-brand");
-        return brand;
+    private Button themeButton() {
+        var toggle = new Button();
+        toggle.textProperty().bind(javafx.beans.binding.Bindings.when(dark).then("Light theme").otherwise("Dark theme"));
+        toggle.getStyleClass().add("secondary");
+        var symbol = new Label();
+        symbol.textProperty().bind(javafx.beans.binding.Bindings.when(dark).then("☀").otherwise("☾"));
+        toggle.setGraphic(symbol);
+        toggle.getStyleClass().add("appearance-button");
+        toggle.setOnAction(e -> dark.set(!dark.get()));
+        return toggle;
+    }
+
+    private Region brand(boolean onRail) {
+        var light = new Image(getClass().getResource("/brand/wordmark-ink.png").toExternalForm());
+        var blue = new Image(getClass().getResource("/brand/wordmark-blue.png").toExternalForm());
+        var logo = new ImageView(blue);
+        if (!onRail) logo.imageProperty().bind(javafx.beans.binding.Bindings.when(dark).then(blue).otherwise(light));
+        logo.setFitWidth(125);
+        logo.setPreserveRatio(true);
+        logo.setAccessibleText("GigVerse");
+        var plate = new StackPane(logo);
+        plate.getStyleClass().add("logo-plate");
+        return plate;
     }
 
     public void openWorkspace(AppConfig current) {
@@ -71,9 +102,7 @@ public final class Navigator {
         }
         if (current == config) return;
         config = current;
-        var mark = brand();
-        mark.textProperty().bind(javafx.beans.binding.Bindings.when(root.widthProperty().lessThan(920))
-                .then("").otherwise("GigVerse"));
+        var mark = brand(true);
         rail.getChildren().add(mark);
         route("Dashboard", 0xe80f, DashboardScreen.class, DashboardScreen::new);
         route("Browse gigs", 0xe721, BrowseGigsScreen.class, BrowseGigsScreen::new);
@@ -85,10 +114,22 @@ public final class Navigator {
         route("Submit work", 0xe898, SubmitWorkScreen.class, SubmitWorkScreen::new);
         route("Payments", 0xe8c7, PaymentScreen.class, PaymentScreen::new);
         route("Reviews", 0xe734, ReviewScreen.class, ReviewScreen::new);
-        rail.getChildren().add(new Separator());
+        var pushDown = new Region();
+        VBox.setVgrow(pushDown, Priority.ALWAYS);
+        rail.getChildren().addAll(pushDown, new Separator());
         route("Portfolio", 0xe77b, ProfileScreen.class, ProfileScreen::new);
         var logout = railButton("Sign out", 0xe8bb);
-        logout.setOnAction(e -> { config.session().end(); go(new LoginScreen(this, config)); });
+        logout.setOnAction(e -> {
+            var confirm = new Alert(Alert.AlertType.CONFIRMATION, "Sign out of GigVerse?", ButtonType.CANCEL, ButtonType.OK);
+            confirm.initOwner(ownerWindow());
+            confirm.setHeaderText("Sign out");
+            confirm.getDialogPane().getStylesheets().setAll(root.getStylesheets());
+            ((Button)confirm.getDialogPane().lookupButton(ButtonType.OK)).setText("Sign out");
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                config.session().end();
+                go(new LoginScreen(this, config));
+            }
+        });
         rail.getChildren().add(logout);
     }
 
@@ -98,8 +139,6 @@ public final class Navigator {
         var button = new Button(title, icon);
         button.setAccessibleText(title);
         button.setTooltip(new Tooltip(title));
-        button.contentDisplayProperty().bind(javafx.beans.binding.Bindings.when(root.widthProperty().lessThan(920))
-                .then(ContentDisplay.GRAPHIC_ONLY).otherwise(ContentDisplay.LEFT));
         button.getStyleClass().add("nav-link");
         button.setMaxWidth(Double.MAX_VALUE);
         return button;
@@ -143,15 +182,22 @@ public final class Navigator {
             search.clear();
             return;
         }
+        search.setVisible(!(screen instanceof BrowseGigsScreen));
         root.setTop(null);
         if (root.getLeft() == null) {
             var menu = new ScrollPane(rail);
             menu.setFitToWidth(true);
             menu.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-            menu.prefWidthProperty().bind(javafx.beans.binding.Bindings.when(root.widthProperty().lessThan(920))
-                    .then(64).otherwise(184));
+            menu.setFitToHeight(true);
+            menu.prefWidthProperty().bind(railWidth);
             menu.getStyleClass().add("rail-scroll");
-            root.setLeft(menu);
+            var grip = new Region();
+            grip.getStyleClass().add("rail-grip");
+            grip.setPrefWidth(7);
+            grip.setCursor(javafx.scene.Cursor.H_RESIZE);
+            grip.setOnMouseDragged(e -> railWidth.set(Math.max(150,
+                    Math.min(Math.min(270, root.getWidth() * 0.34), root.sceneToLocal(e.getSceneX(), e.getSceneY()).getX()))));
+            root.setLeft(new HBox(menu, grip));
         }
         destinations.forEach((type, button) -> button.pseudoClassStateChanged(
                 javafx.css.PseudoClass.getPseudoClass("active"), type.isInstance(screen)));

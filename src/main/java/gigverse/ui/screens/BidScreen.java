@@ -43,8 +43,8 @@ public class BidScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField amountField = new TextField();
-        TextField deliveryDaysField = new TextField();
+        TextField amountField = gigverse.ui.Inputs.decimal();
+        TextField deliveryDaysField = gigverse.ui.Inputs.integer();
         TextArea proposalField = new TextArea();
         proposalField.setPrefRowCount(5);
         CheckBox confirmAboveBudget = new CheckBox("I confirm bidding above the gig budget (if applicable)");

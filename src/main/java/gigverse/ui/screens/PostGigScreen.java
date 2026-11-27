@@ -43,8 +43,8 @@ public class PostGigScreen extends Screen {
         var count = new Label();
         count.textProperty().bind(javafx.beans.binding.Bindings.length(descriptionField.textProperty()).asString("%d / 2000"));
         var categoryField = new TextField();
-        var budgetMinField = new TextField();
-        var budgetMaxField = new TextField();
+        var budgetMinField = gigverse.ui.Inputs.decimal();
+        var budgetMaxField = gigverse.ui.Inputs.decimal();
         var deadline = new javafx.scene.control.DatePicker();
         deadline.setEditable(false);
         var skills = new javafx.scene.layout.FlowPane(14, 8);
@@ -80,9 +80,6 @@ public class PostGigScreen extends Screen {
             skills.getChildren().forEach(n -> ((javafx.scene.control.CheckBox)n).setSelected(false));
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         var budget = new GridPane();
         budget.setHgap(10);
@@ -94,7 +91,7 @@ public class PostGigScreen extends Screen {
         budget.addRow(0, field("Minimum budget", budgetMinField), field("Maximum budget", budgetMaxField));
         var editor = new VBox(10, field("Project title", titleField), field("Project description", descriptionField),
                 count, field("Category", categoryField), new Label("Required skills"), skills, budget,
-                field("Deadline", deadline), new javafx.scene.layout.HBox(10, submitButton, backButton));
+                field("Deadline", deadline), new javafx.scene.layout.HBox(10, submitButton));
         editor.setMinWidth(0);
         editor.getStyleClass().add("panel");
         javafx.scene.layout.HBox.setHgrow(editor, javafx.scene.layout.Priority.ALWAYS);

@@ -25,13 +25,24 @@ public class ReviewScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField contractIdField = new TextField();
+        TextField contractIdField = gigverse.ui.Inputs.integer();
         contractIdField.setPromptText("Contract ID");
 
-        ComboBox<Integer> ratingBox = new ComboBox<>();
-        ratingBox.getItems().addAll(1, 2, 3, 4, 5);
-        ratingBox.setValue(5);
-
+        var rating = new javafx.beans.property.SimpleIntegerProperty(5);
+        var stars = new javafx.scene.layout.HBox(3);
+        for (int i = 1; i <= 5; i++) {
+            int value = i;
+            var star = new Button();
+            star.textProperty().bind(javafx.beans.binding.Bindings.when(rating.greaterThanOrEqualTo(i)).then("★").otherwise("☆"));
+            star.setAccessibleText("Rate " + i + " out of 5");
+            star.getStyleClass().add("star");
+            star.setOnAction(e -> rating.set(value));
+            stars.getChildren().add(star);
+        }
+        var score = new Label();
+        score.textProperty().bind(rating.asString("%d / 5"));
+        stars.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        stars.getChildren().add(score);
         TextArea commentField = new TextArea();
         commentField.setPrefRowCount(4);
         commentField.setPromptText("Optional comment (max 500 chars)");
@@ -39,29 +50,24 @@ public class ReviewScreen extends Screen {
         Button submitButton = new Button("Submit review");
         submitButton.setOnAction(e -> run(() -> {
             Long contractId = parseLong(contractIdField.getText());
-            Integer rating = ratingBox.getValue();
-            config.reviews().submitReview(contractId, rating == null ? 0 : rating, commentField.getText());
+            config.reviews().submitReview(contractId, rating.get(), commentField.getText());
             nav.success("Review submitted.");
             commentField.clear();
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
         form.addRow(0, new Label("Contract ID"), contractIdField);
-        form.addRow(1, new Label("Rating"), ratingBox);
+        form.addRow(1, new Label("Rating"), stars);
         form.addRow(2, new Label("Comment"), commentField);
 
         VBox root = new VBox(10,
                 new Label("Submit Review"),
                 form,
                 submitButton,
-                statusLabel,
-                backButton
+                statusLabel
         );
         root.setPadding(new Insets(16));
         return root;

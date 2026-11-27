@@ -43,9 +43,6 @@ public class SubmitWorkScreen extends Screen {
             notesField.clear();
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         deliverableField.setPromptText("Link to the finished work");
         notesField.setPromptText("Tell the client what changed and what to review.");
@@ -60,8 +57,7 @@ public class SubmitWorkScreen extends Screen {
                 new Label("Submit Work"),
                 form,
                 submitWorkButton,
-                statusLabel,
-                backButton
+                statusLabel
         );
         root.setPadding(new Insets(16));
         return root;

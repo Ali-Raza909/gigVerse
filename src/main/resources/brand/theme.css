@@ -61,3 +61,44 @@
 .profile-identity { -fx-background-color: #f8eee7; -fx-padding: 16 20; -fx-background-radius: 8; }
 .titled-pane > .title { -fx-background-color: #f1ede8; -fx-padding: 11 14; }
 .titled-pane > .content { -fx-background-color: #fffdfa; -fx-padding: 12; }
+
+.button { -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 8 15; }
+.button:pressed { -fx-opacity: .85; }
+.text-field, .text-area, .combo-box-base { -fx-background-radius: 7; -fx-border-radius: 7; -fx-background-color: #fffefd; -fx-border-color: #b6bec9; }
+.text-field { -fx-padding: 9 12; }
+.text-area .content { -fx-background-radius: 7; }
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator { -fx-border-color: transparent; }
+.portfolio-tab, .portfolio-tab:selected { -fx-background-color: transparent; -fx-border-color: transparent; -fx-border-width: 0 0 2 0; -fx-padding: 8 13; -fx-cursor: hand; }
+.portfolio-tab:selected { -fx-border-color: transparent transparent #d65641 transparent; }
+.portfolio-tab:focused { -fx-underline: false; }
+.button.nav-link:focused { -fx-border-color: transparent; -fx-underline: false; }
+.button.nav-link:active { -fx-border-color: transparent transparent transparent #ff775d; }
+.button.star { -fx-font-size: 22px; -fx-padding: 2 5; -fx-background-color: transparent; -fx-text-fill: #a65b0a; }
+.button.star:hover { -fx-background-color: #ffe8bd; }
+.placeholder-note { -fx-text-fill: #697482; -fx-padding: 16; }
+.rail-grip { -fx-background-color: #253750; }
+.rail-grip:hover { -fx-background-color: #db7860; }
+.logo-plate { -fx-background-color: transparent; -fx-padding: 8 8 12 8; }
+.public-header { -fx-background-color: #f6efe3; }
+.cover-panel { -fx-background-color: #102341; }
+.cover-title { -fx-font-size: 30px; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 22 26; }
+.sign-in-form { -fx-padding: 32; }
+
+.metric-icon { -fx-font-family: "Segoe MDL2 Assets"; -fx-text-fill: #973f32; -fx-background-color: #fae7df; -fx-padding: 6; -fx-background-radius: 7; }
+.appearance-button { -fx-graphic-text-gap: 7; }
+.appearance-button .label { -fx-font-size: 16px; }
+.button.nav-link:active { -fx-background-color: #263b58; -fx-border-width: 0 0 0 3; -fx-border-color: transparent transparent transparent #ff855c; }
+.rail-grip { -fx-background-color: #162945; }
+.rail-grip:hover { -fx-background-color: #cf745a; }
+.sign-in-form { -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-padding: 34; }
+
+.button.nav-link:focused { -fx-background-color: #273b55; }
+.portfolio-tab:focused { -fx-text-fill: #8c4538; }
+.market-mast { -fx-background-color: #183551; -fx-padding: 22 26; -fx-background-radius: 12; }
+.market-title { -fx-text-fill: #fff6e9; -fx-font-size: 34px; -fx-font-weight: bold; }
+.market-intro { -fx-text-fill: #d4e3eb; }
+.market-count { -fx-font-size: 16px; -fx-font-weight: bold; }
+.market-category { -fx-font-weight: bold; -fx-padding: 4 9; -fx-text-fill: #20354c; -fx-background-color: #fff3dd; -fx-background-radius: 16; }
+.filter-toggle { -fx-background-radius: 7; -fx-padding: 7 13; -fx-cursor: hand; }
+.filter-toggle:selected { -fx-background-color: #284a67; -fx-text-fill: white; }
+.card-copy { -fx-padding: 14; }

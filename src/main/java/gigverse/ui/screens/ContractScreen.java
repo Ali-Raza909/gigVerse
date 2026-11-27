@@ -26,9 +26,9 @@ public class ContractScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField bidIdField = new TextField();
+        TextField bidIdField = gigverse.ui.Inputs.integer();
         bidIdField.setPromptText("Accepted Bid ID");
-        TextField contractIdField = new TextField();
+        TextField contractIdField = gigverse.ui.Inputs.integer();
         contractIdField.setPromptText("Contract ID");
 
         Button loadButton = new Button("Load by bid");
@@ -49,10 +49,9 @@ public class ContractScreen extends Screen {
             nav.success("Contract confirmed.");
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
+        loadButton.setMaxWidth(Double.MAX_VALUE);
+        confirmButton.setMaxWidth(Double.MAX_VALUE);
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
@@ -68,8 +67,7 @@ public class ContractScreen extends Screen {
                 form,
                 statusLabel,
                 new Label("Details"),
-                detailsArea,
-                backButton
+                detailsArea
         );
         root.setPadding(new Insets(16));
         return root;

@@ -33,9 +33,12 @@ public class MilestonesScreen extends Screen {
         TextField titleField = new TextField();
         TextArea descriptionField = new TextArea();
         descriptionField.setPrefRowCount(3);
-        TextField dueDateField = new TextField();
+        var dueDateField = new javafx.scene.control.DatePicker();
+        dueDateField.setEditable(true);
+        dueDateField.setConverter(new javafx.util.converter.LocalDateStringConverter(
+                java.time.format.DateTimeFormatter.ISO_LOCAL_DATE, java.time.format.DateTimeFormatter.ISO_LOCAL_DATE));
         dueDateField.setPromptText("YYYY-MM-DD");
-        TextField amountField = new TextField();
+        TextField amountField = gigverse.ui.Inputs.decimal();
 
         Button addButton = new Button("Add milestone");
         addButton.setOnAction(e -> run(() -> {
@@ -43,7 +46,7 @@ public class MilestonesScreen extends Screen {
             MilestoneData data = new MilestoneData(
                     titleField.getText(),
                     descriptionField.getText(),
-                    parseDate(dueDateField.getText()),
+                    parseDate(dueDateField.getEditor().getText()),
                     parseDecimal(amountField.getText())
             );
             BigDecimal remaining = config.contracts().addMilestone(contractId, data);
@@ -51,7 +54,8 @@ public class MilestonesScreen extends Screen {
             nav.success("Milestone added. Remaining amount: " + remaining);
             titleField.clear();
             descriptionField.clear();
-            dueDateField.clear();
+            dueDateField.setValue(null);
+            dueDateField.getEditor().clear();
             amountField.clear();
         }));
 
@@ -83,9 +87,6 @@ public class MilestonesScreen extends Screen {
             nav.success("Milestones agreed.");
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane form = new GridPane();
         form.setHgap(8);
@@ -96,7 +97,7 @@ public class MilestonesScreen extends Screen {
         form.addRow(3, new Label("Due date"), dueDateField);
         form.addRow(4, new Label("Amount"), amountField);
 
-        FlowPane actions = new FlowPane(8, 8, addButton, removeButton, proposeButton, reviewButton, agreeButton, backButton);
+        FlowPane actions = new FlowPane(8, 8, addButton, removeButton, proposeButton, reviewButton, agreeButton);
 
         VBox root = new VBox(10,
                 new Label("Milestones"),

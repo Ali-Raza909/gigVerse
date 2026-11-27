@@ -25,7 +25,6 @@ Syed Fahad Nasir (25I-0984) and Ali Raza (25I-0656) - Software Design and Analys
 
 **Priority levels used below:** `P0` = must work for demo, `P1` = should, `P2` = nice to have, `P3` = stretch.
 
-**One more thing the instructors will see:** your D4 `Employee / Faculty / Staff / ResearchAssistant` code must still be in the project (package `gigverse.employee`, see section 14).
 
 ---
 
@@ -130,7 +129,6 @@ gigverse/
   integration/                   outbound adapters (implement bl.spi interfaces)
     ThirdPartyEmailVerifier, UniversityEnrollmentClient, GatewayAdapter, JwtTokenService
   config/    AppConfig (manual dependency injection), ServiceFactory
-  employee/  Employee, Faculty, Staff, ResearchAssistant, EmployeeManager   (D4 code)
 ```
 
 **Dependency rule (this is what "Low Coupling" and "Protected Variations" look like in code):**
@@ -334,8 +332,8 @@ Each decision has: **Decision / Why / Rejected alternative / Where in code / Say
 |---|---|
 | **Encapsulation** | All fields `private`; collections returned as `List.copyOf/Collections.unmodifiableList`; invariants in methods (`Gig.placeBid`, `Contract.proposeMilestones`), no public setters for status/amount/rating; `passwordHash` never leaves `Student`/repository; package-private constructors; DTO records for the UI. |
 | **Abstraction** | `abstract class Profile`; `abstract class Screen`; `abstract class BaseController`; interfaces `StudentRepository...`, `EmailVerificationService`, `EnrollmentService`, `PaymentGateway`, `TokenService`, `MilestoneState`. |
-| **Inheritance** | `Profile -> ClientProfile, FreelancerProfile`; `GigVerseException -> ValidationException, ...`; `AbstractMilestoneState -> DraftState, ProposedState, ...`; `Screen -> every screen`; D4: `Employee -> Faculty, Staff, ResearchAssistant`. |
-| **Polymorphism (no `if`/`instanceof`)** | `Profile reviewee = role.revieweeIn(contract); reviewee.addRating(r);` - `milestone.state.agree(this)` - `gateway.createCharge(...)` with mock or real - `List<Employee>` loop in D4 module - `GigSortOrder.orderByClause()`. |
+| **Inheritance** | `Profile -> ClientProfile, FreelancerProfile`; `GigVerseException -> ValidationException, ...`; `AbstractMilestoneState -> DraftState, ProposedState, ...`; `Screen -> every screen`. |
+| **Polymorphism (no `if`/`instanceof`)** | `Profile reviewee = role.revieweeIn(contract); reviewee.addRating(r);` - `milestone.state.agree(this)` - `gateway.createCharge(...)` with mock or real - `GigSortOrder.orderByClause()`. |
 
 **Rule for the team:** `grep -rn "instanceof" src/main/java/gigverse/bl` must show nothing; if `if (type == ...)` appears for behaviour, refactor it into a method on the type.
 
@@ -1038,7 +1036,6 @@ Parse numbers/dates in the UI with safe helpers (`NumberFormatException` -> `Val
 | `SubmitWorkScreen` | UC10 | milestone list, deliverable field/file chooser, notes |
 | `PaymentScreen` | UC11 | milestone review, fee summary, card dialog, Request changes |
 | `ReviewScreen` | UC12 | star rating (5 toggle buttons), comment |
-| `EmployeesScreen` | D4 | TextArea with `EmployeeManager` report (section 14) |
 
 ### 11.2 Rules
 - Every handler: `button.setOnAction(e -> run(() -> { ... controller.method(...) ... }))` so exceptions reach `ErrorHandler`.
@@ -1114,7 +1111,7 @@ Also keep a **traceability table** (SSD event -> controller method -> screen) in
 | | Member A | Member B |
 |---|---|---|
 | Use cases | UC1, UC2, UC3, UC4, UC5, UC6 | UC7, UC8, UC9, UC10, UC11, UC12 |
-| Layers owned | Schema, `Database`, `DataSeeder`, `JwtTokenService`, `SessionContext`, `Validator`, exceptions, `Navigator`/`Screen`, `StudentRepository`, `GigRepository` | `ContractRepository`, `ReviewRepository`, State classes, `PaymentGateway` adapter, `GigExpiryService`, `EmployeesScreen` |
+| Layers owned | Schema, `Database`, `DataSeeder`, `JwtTokenService`, `SessionContext`, `Validator`, exceptions, `Navigator`/`Screen`, `StudentRepository`, `GigRepository` | `ContractRepository`, `ReviewRepository`, State classes, `PaymentGateway` adapter, `GigExpiryService` |
 | Domain classes | University, Student, Profile family, Skill, PortfolioItem, PayoutAccount, Gig, Bid | Contract, Milestone (+states), Submission, Payment, Review |
 | Patterns to explain | Controller (Auth/Gig/Bid), Creator (Student, Gig, Bid), Singleton, Adapter (Email/Enrollment/JWT), Strategy | State, Information Expert (Contract/Milestone), Creator chain from Bid, Adapter (Gateway), transactions |
 
@@ -1129,7 +1126,7 @@ Why this split: B's use cases are the richest (rubric: "login and registration a
 | **Sat afternoon** | UC3, UC4 | UC9, UC10 | |
 | **Sat evening** | UC5, UC6 | UC11 | Full happy path: register -> post -> bid -> accept -> milestones -> submit -> pay |
 | **Sun morning** | Extensions + validation for UC1-UC6 | UC12, extensions for UC7-UC11 | All P0 done |
-| **Sun afternoon** | Unit tests, `grep` rules, package-dependency check, polish UI | Same for B; D4 `Employee` screen | Code freeze for features |
+| **Sun afternoon** | Unit tests, `grep` rules, package-dependency check, polish UI | Same for B | Code freeze for features |
 | **Sun evening** | Update D5 diagrams (section 12), screenshots | Documentation draft | |
 | **Mon** | Rehearse demo twice, fix only bugs | Final doc | Tag `v1.0-demo` |
 
@@ -1140,14 +1137,6 @@ If you fall behind: **drop P2/P3, never drop P0 extensions that a demo will show
 - Avoid conflicts: shared files (`AppConfig`, `schema.sql`, `Navigator`, `pom.xml`) are changed only by announcing it in chat first.
 - Commit messages name the UC (`UC9: validate minimum milestone duration`).
 - Do not commit passwords: use `app.properties.example`.
-
----
-
-## 14. D4 `Employee` module inside the project
-
-- Keep your D4 classes but put them in `gigverse.employee` (your D4 PDF used `package gigVerse;`; change the package line and fix imports).
-- Add `public String report()` to `EmployeeManager` that returns the text of `displayAll()` (a StringBuilder joining `e.display()`), so the UI can show it.
-- `EmployeesScreen` (Help menu -> "University Employees (D4)") loads the 9 sample employees and shows the report in a read-only `TextArea`. Time: 30 minutes. Priority P2, but it shows the D4 polymorphism (`List<Employee>`, overridden methods, caps in setters) and costs little.
 
 ---
 
@@ -1175,7 +1164,6 @@ JUnit tests on the BL only (no DB, no JavaFX; use fake in-memory repositories an
 | `ProfileTest.runningAverage`, `ratingOutsideRangeRejected` | Inheritance/polymorphism |
 | `ReviewTest.freelancerCanRateClientAfterCancel`, `onlyOneReviewPerParty` | UC12 rules |
 | `StudentTest.enrollmentValidity`, `JwtTokenServiceTest.expiresAtEnrollmentEnd`, `tamperedTokenRejected` | UC2 |
-| `EmployeeTest.caps` | D4 |
 
 **Manual test script** (also your demo script, section 17). Tick every extension you plan to show.
 
@@ -1212,9 +1200,9 @@ Finish with the pattern table (5.3).
 | High Cohesion? | Each controller one use-case family; domain classes small; `Validator`, repositories separate. |
 | Protected Variations? | Four SPI interfaces (email, enrollment, payment, token) and repository interfaces; swapping mock to real is one class + one config line. |
 | Is your payment/email real? | The adapters are sandbox implementations behind the interfaces; design supports real providers (show `ServiceFactory`). Optional real adapter if built. |
-| Where is inheritance? | `Profile` -> `ClientProfile`/`FreelancerProfile`; exception hierarchy; milestone states; `Screen`; D4 `Employee`. |
+| Where is inheritance? | `Profile` -> `ClientProfile`/`FreelancerProfile`; exception hierarchy; milestone states; `Screen`. |
 | Why is Student not a subclass of Client and Freelancer? | One person has both roles at once; composition over inheritance. |
-| Where is polymorphism without `if`? | `reviewee.addRating(r)` on `Profile`; `milestone.state.agree()`; `gateway.createCharge`; `List<Employee>` loop; enum constant methods. |
+| Where is polymorphism without `if`? | `reviewee.addRating(r)` on `Profile`; `milestone.state.agree()`; `gateway.createCharge`; enum constant methods. |
 | Why State pattern only for Milestone? | Rich transition rules; other statuses have few simple transitions, State would be over-engineering. |
 | Composition vs aggregation? | Show D5: Contract owns Milestones (cascade), Gig only references Skills (no cascade). |
 | How do you keep data consistent? | `UnitOfWork`/`Database.transactional`; UC7 and UC11 are single transactions; DB constraints as second line of defence (UNIQUE, CHECK, FK). |

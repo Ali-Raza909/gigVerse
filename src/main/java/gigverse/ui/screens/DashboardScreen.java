@@ -20,13 +20,6 @@ public class DashboardScreen extends Screen {
         this.config = config;
     }
 
-    private void showReport(String title, String text) {
-        var report = new javafx.scene.control.TextArea(text);
-        report.setEditable(false);
-        report.setPrefSize(560, 300);
-        nav.showReport(title, report);
-    }
-
     @Override
     protected Parent buildContent() {
         nav.openWorkspace(config);
@@ -56,24 +49,22 @@ public class DashboardScreen extends Screen {
                         || gig.status() == gigverse.bl.domain.GigStatus.IN_PROGRESS;
                 (active ? projects : completed).getChildren().add(projectRow(gig));
             }
-            stats.getChildren().addAll(stat("Active projects", projects.getChildren().size()),
-                    stat("Past projects", completed.getChildren().size()), stat("Bids placed", offers.size()));
+            stats.getChildren().addAll(stat("Active projects", 0xe8b7, projects.getChildren().size()),
+                    stat("Past projects", 0xe823, completed.getChildren().size()), stat("Bids placed", 0xe8fd, offers.size()));
             if (projects.getChildren().isEmpty()) projects.getChildren().add(empty(
                     "Post your first project", "Describe the work and invite bids from students with matching skills.",
                     "Create project", () -> nav.go(new PostGigScreen(nav, config)), "campaign"));
-            if (completed.getChildren().isEmpty()) completed.getChildren().add(new Label("Completed, expired and cancelled projects appear here."));
+            if (completed.getChildren().isEmpty()) {
+                var placeholder = new Label("Completed, expired and cancelled projects appear here.");
+                placeholder.getStyleClass().add("placeholder-note");
+                completed.getChildren().add(placeholder);
+            }
             offers.forEach(bid -> bids.getChildren().add(new Label(bid)));
             if (offers.isEmpty()) bids.getChildren().add(empty("Find a project to bid on",
                     "Browse work that matches your portfolio skills.", "Browse gigs",
                     () -> nav.go(new BrowseGigsScreen(nav, config)), "identity"));
         });
-        var employees = new javafx.scene.control.Hyperlink("University employee directory");
-        employees.setOnAction(e -> {
-            var manager = new gigverse.employee.EmployeeManager();
-            manager.loadSampleData();
-            showReport("University employees", manager.report());
-        });
-        var root = new VBox(17, head, stats, tabs, employees);
+        var root = new VBox(17, head, stats, tabs);
         if (config.isDevelopmentEnrollment()) {
             var warning = new Label("Development mode · University enrollment checks are disabled.");
             Theme.styleWarning(warning);
@@ -82,10 +73,14 @@ public class DashboardScreen extends Screen {
         return root;
     }
 
-    private VBox stat(String text, int value) {
+    private VBox stat(String text, int glyph, int value) {
         var number = new Label(Integer.toString(value));
         number.getStyleClass().add("metric");
-        var box = new VBox(4, new Label(text), number);
+        var icon = new Label(Character.toString(glyph));
+        icon.getStyleClass().add("metric-icon");
+        var heading = new javafx.scene.layout.HBox(9, icon, new Label(text));
+        heading.setAlignment(Pos.CENTER_LEFT);
+        var box = new VBox(7, heading, number);
         box.setPrefWidth(150);
         box.setMaxWidth(Double.MAX_VALUE);
         javafx.scene.layout.HBox.setHgrow(box, javafx.scene.layout.Priority.ALWAYS);
@@ -100,6 +95,7 @@ public class DashboardScreen extends Screen {
         name.getStyleClass().add("section-title");
         name.setWrapText(true);
         var meta = new Label(gig.category() + "   ·   Due " + gig.deadline());
+        meta.getStyleClass().add("muted");
         var id = new Label(gig.status().name().replace('_',' ').toLowerCase(java.util.Locale.ROOT));
         id.getStyleClass().add("status-pill");
         var copy = new VBox(4, name, meta, id);
@@ -107,6 +103,7 @@ public class DashboardScreen extends Screen {
         javafx.scene.layout.HBox.setHgrow(copy, javafx.scene.layout.Priority.ALWAYS);
         var review = new Button("View bids");
         review.setOnAction(e -> nav.go(new BidsReviewScreen(nav, config, gig.gigId())));
+        review.getStyleClass().add("secondary");
         var budget = new Label(gig.budgetMin() + " – " + gig.budgetMax());
         budget.getStyleClass().add("account-name");
         var row = new javafx.scene.layout.HBox(16, thumb, copy, new VBox(8, budget, review));

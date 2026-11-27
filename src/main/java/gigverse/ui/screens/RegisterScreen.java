@@ -36,7 +36,7 @@ public class RegisterScreen extends Screen {
         TextField rollNoField = new TextField();
         TextField programField = new TextField();
         PasswordField passwordField = new PasswordField();
-        TextField codeField = new TextField();
+        TextField codeField = gigverse.ui.Inputs.integer();
 
         Label message = new Label();
 

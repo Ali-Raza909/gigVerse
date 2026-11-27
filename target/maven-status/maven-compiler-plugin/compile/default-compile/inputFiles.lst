@@ -85,11 +85,6 @@ C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleReviewRepository.
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleStudentRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\OracleUniversityRepository.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\db\SchemaInstaller.java
-C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\Employee.java
-C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\EmployeeManager.java
-C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\Faculty.java
-C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\ResearchAssistant.java
-C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\employee\Staff.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\integration\DevelopmentEnrollmentService.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\integration\JwtTokenService.java
 C:\Users\dell\Desktop\gigVerse\src\main\java\gigverse\integration\MockEmailVerificationService.java

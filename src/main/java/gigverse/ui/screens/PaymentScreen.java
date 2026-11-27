@@ -68,9 +68,6 @@ public class PaymentScreen extends Screen {
             nav.success("Payment recorded and sandbox payout processed.");
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         detailsArea.setPrefRowCount(6);
         detailsArea.setEditable(false);
@@ -92,7 +89,7 @@ public class PaymentScreen extends Screen {
         settlement.getChildren().addAll(approveButton, statusLabel);
         delivery.getStyleClass().add("panel");
         settlement.getStyleClass().add("panel");
-        VBox root = new VBox(14, new Label("Payments"), delivery, settlement, backButton);
+        VBox root = new VBox(14, new Label("Payments"), delivery, settlement);
         root.setPadding(new Insets(16));
         return root;
     }

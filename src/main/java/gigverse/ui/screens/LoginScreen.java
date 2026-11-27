@@ -45,17 +45,32 @@ public class LoginScreen extends Screen {
         passwordLabel.setLabelFor(passwordField);
         var fields = new VBox(7, emailLabel, emailOrIdField, passwordLabel, passwordField);
         VBox.setMargin(passwordLabel, new Insets(10, 0, 0, 0));
-        Label title = new Label("Welcome back");
+        Label title = new Label("Welcome back.");
         Theme.styleTitle(title);
         loginButton.setMaxWidth(Double.MAX_VALUE);
         registerButton.setText("Create an account");
         registerButton.setMaxWidth(Double.MAX_VALUE);
-        var form = new VBox(19, title, fields, new VBox(8, loginButton, registerButton));
+        emailOrIdField.setPromptText("University email or roll number");
+        var subtitle = new Label("Sign in to your student workspace.");
+        Theme.styleSubtitle(subtitle);
+        var form = new VBox(22, new VBox(3, title, subtitle), fields, new VBox(8, loginButton, registerButton));
         form.getStyleClass().add("sign-in-form");
         form.setAlignment(Pos.CENTER_LEFT);
         form.setMaxWidth(Double.MAX_VALUE);
 
-        var poster = new gigverse.ui.ProjectArt("campaign", 340);
+        var illustration = new javafx.scene.image.ImageView(
+                getClass().getResource("/brand/first-flight.png").toExternalForm());
+        illustration.setPreserveRatio(true);
+        illustration.setSmooth(true);
+        illustration.setAccessibleText("First flight: a paper plane above rolling hills");
+        var artwork = new javafx.scene.layout.StackPane(illustration);
+        artwork.setMinWidth(0);
+        illustration.fitWidthProperty().bind(artwork.widthProperty());
+        var headline = new Label("The campus gig exchange");
+        headline.getStyleClass().add("cover-title");
+        headline.setWrapText(true);
+        var poster = new VBox(artwork, headline);
+        poster.getStyleClass().add("cover-panel");
         var spread = new GridPane();
         var left = new javafx.scene.layout.ColumnConstraints();
         left.setPercentWidth(48);

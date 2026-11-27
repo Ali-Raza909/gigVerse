@@ -41,7 +41,7 @@ public class BidsReviewScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField gigIdField = new TextField();
+        TextField gigIdField = gigverse.ui.Inputs.integer();
         gigIdField.setPromptText("Gig ID");
 
         Button loadButton = new Button("Load bids");
@@ -88,9 +88,6 @@ public class BidsReviewScreen extends Screen {
             }
         }));
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         GridPane top = new GridPane();
         top.setHgap(8);
@@ -102,7 +99,7 @@ public class BidsReviewScreen extends Screen {
         detailsArea.setEditable(false);
         detailsArea.setWrapText(true);
 
-        HBox actions = new HBox(8, viewButton, acceptButton, backButton);
+        HBox actions = new HBox(8, viewButton, acceptButton);
 
         VBox root = new VBox(10,
                 new Label("Review / Accept Bids"),

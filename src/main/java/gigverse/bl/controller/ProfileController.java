@@ -95,12 +95,12 @@ public class ProfileController extends BaseController {
     public void setPayoutAccount(String accountRef, String accountTitle, String provider) {
         UUID userId = requireCurrentUser();
         Validator.of()
-                .required("accountRef", accountRef)
-                .maxLength("accountRef", accountRef, 60)
-                .required("accountTitle", accountTitle)
-                .maxLength("accountTitle", accountTitle, 100)
-                .required("provider", provider)
-                .maxLength("provider", provider, 40)
+                .required("Account number or IBAN", accountRef)
+                .maxLength("Account number or IBAN", accountRef, 60)
+                .required("Account holder’s name", accountTitle)
+                .maxLength("Account holder’s name", accountTitle, 100)
+                .required("Bank or wallet provider", provider)
+                .maxLength("Bank or wallet provider", provider, 40)
                 .throwIfInvalid();
 
         Student student = students.findById(userId)

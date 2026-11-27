@@ -46,7 +46,8 @@ public class ProfileScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        TextField itemIdField = new TextField();
+        TextField itemIdField = gigverse.ui.Inputs.integer();
+        itemIdField.setPromptText("Leave empty for a new project");
         TextField titleField = new TextField();
         TextArea descriptionField = new TextArea();
         descriptionField.setPrefRowCount(3);
@@ -54,10 +55,10 @@ public class ProfileScreen extends Screen {
         TextField linkField = new TextField();
         TextField completionDateField = new TextField();
         completionDateField.setPromptText("YYYY-MM-DD");
-        TextField itemSkillIdsField = new TextField();
+        TextField itemSkillIdsField = gigverse.ui.Inputs.idList();
         itemSkillIdsField.setPromptText("e.g. 1,2");
 
-        Button saveItemButton = new Button("Save item");
+        Button saveItemButton = new Button("Save project");
         saveItemButton.setOnAction(e -> run(() -> {
             PortfolioItemData data = new PortfolioItemData(
                     parseLong(itemIdField.getText()),
@@ -80,13 +81,13 @@ public class ProfileScreen extends Screen {
             refresh();
         }));
 
-        TextField deleteIdField = new TextField();
-        deleteIdField.setPromptText("Item ID");
-        Button deleteButton = new Button("Delete item");
+        TextField deleteIdField = gigverse.ui.Inputs.integer();
+        deleteIdField.setPromptText("Project number to delete");
+        Button deleteButton = new Button("Delete project");
         deleteButton.setOnAction(e -> run(() -> {
             Long id = parseLong(deleteIdField.getText());
             if (id == null) {
-                throw new IllegalArgumentException("Item ID is required.");
+                throw new IllegalArgumentException("Enter the number of the project to delete.");
             }
             config.profile().deleteItem(id);
             nav.success("Portfolio item deleted.");
@@ -97,13 +98,13 @@ public class ProfileScreen extends Screen {
         GridPane itemForm = new GridPane();
         itemForm.setHgap(8);
         itemForm.setVgap(8);
-        itemForm.addRow(0, new Label("Item ID (blank=new)"), itemIdField);
+        itemForm.addRow(0, new Label("Project number"), itemIdField);
         itemForm.addRow(1, new Label("Title"), titleField);
         itemForm.addRow(2, new Label("Description"), descriptionField);
         itemForm.addRow(3, new Label("Category"), categoryField);
-        itemForm.addRow(4, new Label("Link/File"), linkField);
+        itemForm.addRow(4, new Label("Project link or file path"), linkField);
         itemForm.addRow(5, new Label("Completion date"), completionDateField);
-        itemForm.addRow(6, new Label("Skill IDs"), itemSkillIdsField);
+        itemForm.addRow(6, new Label("Skill numbers"), itemSkillIdsField);
 
         availableSkills.setPromptText("Choose a skill");
         Button addSkillButton = new Button("Add skill");
@@ -126,7 +127,7 @@ public class ProfileScreen extends Screen {
         TextField accountRefField = new TextField();
         TextField accountTitleField = new TextField();
         TextField providerField = new TextField();
-        Button setPayoutButton = new Button("Set payout account");
+        Button setPayoutButton = new Button("Save payout account");
         setPayoutButton.setOnAction(e -> run(() -> {
             config.profile().setPayoutAccount(
                     accountRefField.getText(),
@@ -140,13 +141,10 @@ public class ProfileScreen extends Screen {
         GridPane payoutForm = new GridPane();
         payoutForm.setHgap(8);
         payoutForm.setVgap(8);
-        payoutForm.addRow(0, new Label("Account ref"), accountRefField);
-        payoutForm.addRow(1, new Label("Account title"), accountTitleField);
-        payoutForm.addRow(2, new Label("Provider"), providerField);
+        payoutForm.addRow(0, new Label("Account number or IBAN"), accountRefField);
+        payoutForm.addRow(1, new Label("Account holder’s name"), accountTitleField);
+        payoutForm.addRow(2, new Label("Bank or wallet provider"), providerField);
 
-        Button backButton = new Button("Back");
-        backButton.getStyleClass().add("secondary");
-        backButton.setOnAction(e -> nav.go(new DashboardScreen(nav, config)));
 
         portfolioList.setPrefHeight(140);
         skillsList.setPrefHeight(100);
@@ -166,11 +164,26 @@ public class ProfileScreen extends Screen {
         var work = new VBox(12, portfolioList, editProject);
         var skills = new VBox(12, new HBox(8, availableSkills, addSkillButton), skillsList, removeSkillButton);
         var payout = new VBox(12, payoutLabel, payoutForm, setPayoutButton);
-        var tabs = new javafx.scene.control.TabPane(new javafx.scene.control.Tab("Portfolio projects", work),
-                new javafx.scene.control.Tab("Skills", skills), new javafx.scene.control.Tab("Payout account", payout));
-        tabs.setTabClosingPolicy(javafx.scene.control.TabPane.TabClosingPolicy.UNAVAILABLE);
+        var pages = java.util.List.of(work, skills, payout);
+        var titles = java.util.List.of("Portfolio projects", "Skills", "Payout account");
+        var group = new javafx.scene.control.ToggleGroup();
+        var links = new HBox(6);
+        var pane = new VBox(12, links, work);
+        for (int i = 0; i < pages.size(); i++) {
+            final VBox page = pages.get(i);
+            var tab = new javafx.scene.control.ToggleButton(titles.get(i));
+            tab.getStyleClass().add("portfolio-tab");
+            tab.setToggleGroup(group);
+            tab.setSelected(i == 0);
+            tab.setOnAction(e -> {
+                tab.setSelected(true);
+                pane.getChildren().set(1, page);
+            });
+            links.getChildren().add(tab);
+        }
+        editProject.setAnimated(false);
         identity.getStyleClass().add("profile-identity");
-        VBox root = new VBox(16, new Label("My portfolio"), identity, tabs, backButton);
+        VBox root = new VBox(16, new Label("My portfolio"), identity, pane);
         root.setPadding(new Insets(16));
         return root;
     }

@@ -30,11 +30,12 @@ public class BrowseGigsScreen extends Screen {
     private final AppConfig config;
     private final FlowPane cards = new FlowPane(12, 12);
     private final Label resultCount = new Label();
+    private boolean ready;
     private final String initialQuery;
     private final TextField keywordField = new TextField();
     private final TextField categoryField = new TextField();
-    private final TextField budgetMinField = new TextField();
-    private final TextField budgetMaxField = new TextField();
+    private final TextField budgetMinField = gigverse.ui.Inputs.decimal();
+    private final TextField budgetMaxField = gigverse.ui.Inputs.decimal();
     private final ComboBox<GigSortOrder> sortBox = new ComboBox<>();
 
     public BrowseGigsScreen(Navigator nav, AppConfig config) {
@@ -58,9 +59,11 @@ public class BrowseGigsScreen extends Screen {
             if (portfolio == null || portfolio.getSkills().isEmpty()) {
                 resultCount.setText("Add a skill to your portfolio to find matching gigs.");
             } else if (!initialQuery.isEmpty()) {
+                ready = true;
                 keywordField.setText(initialQuery);
                 loadSearch();
             } else {
+                ready = true;
                 loadBrowse();
             }
         });
@@ -68,37 +71,62 @@ public class BrowseGigsScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        keywordField.setPromptText("Keyword");
-        categoryField.setPromptText("Category");
-        budgetMinField.setPromptText("Min budget");
-        budgetMaxField.setPromptText("Max budget");
+        keywordField.setPromptText("Search by project title or description");
+        keywordField.setAccessibleText("Search projects");
+        categoryField.setPromptText("e.g. Design");
+        budgetMinField.setPromptText("Any minimum");
+        budgetMaxField.setPromptText("Any maximum");
+        sortBox.setConverter(new javafx.util.StringConverter<>() {
+            public String toString(GigSortOrder order) {
+                if (order == null) return "";
+                return switch (order) {
+                    case NEWEST -> "Newest first";
+                    case BUDGET -> "Highest budget";
+                    case DEADLINE -> "Deadline soonest";
+                    case MATCH_COUNT -> "Closest skill match";
+                };
+            }
+            public GigSortOrder fromString(String value) { throw new UnsupportedOperationException(); }
+        });
+        sortBox.setAccessibleText("Sort projects");
+        sortBox.setOnAction(e -> { if (ready) run(this::loadSearch); });
 
-        Button browseButton = new Button("Match my skills");
-        browseButton.setOnAction(e -> run(this::loadBrowse));
+        var search = new Button("Search");
+        search.setOnAction(e -> run(this::loadSearch));
+        keywordField.setOnAction(e -> search.fire());
+        HBox.setHgrow(keywordField, Priority.ALWAYS);
+        var searchRow = new HBox(8, keywordField, search);
+        var title = new Label("Browse gigs");
+        title.getStyleClass().add("market-title");
+        var intro = new Label("Discover projects that match your portfolio skills.");
+        intro.getStyleClass().add("market-intro");
+        intro.setWrapText(true);
+        var mast = new VBox(9, title, intro, searchRow);
+        mast.getStyleClass().add("market-mast");
+        VBox.setMargin(searchRow, new Insets(6,0,0,0));
 
-        Button searchButton = new Button("Search");
-        searchButton.setOnAction(e -> run(this::loadSearch));
-
-        keywordField.setOnAction(e -> searchButton.fire());
-        Button portfolio = new Button("Edit portfolio");
+        var filters = new javafx.scene.control.ToggleButton("Filters");
+        filters.getStyleClass().add("filter-toggle");
+        var apply = new Button("Apply filters");
+        apply.setOnAction(e -> search.fire());
+        var clear = new Button("Clear filters");
+        clear.getStyleClass().add("secondary");
+        clear.setOnAction(e -> {
+            keywordField.clear(); categoryField.clear(); budgetMinField.clear(); budgetMaxField.clear();
+            search.fire();
+        });
+        var options = new FlowPane(10, 8, field("Category", categoryField), field("Minimum budget", budgetMinField),
+                field("Maximum budget", budgetMaxField), apply, clear);
+        options.getStyleClass().add("panel");
+        options.setAlignment(javafx.geometry.Pos.BOTTOM_LEFT);
+        options.visibleProperty().bind(filters.selectedProperty());
+        options.managedProperty().bind(options.visibleProperty());
+        var portfolio = new Button("Edit portfolio");
         portfolio.getStyleClass().add("secondary");
         portfolio.setOnAction(e -> nav.go(new ProfileScreen(nav, config)));
-        var filters = new VBox(8, heading("Filters"), field("Keyword", keywordField), field("Category", categoryField),
-                field("Minimum budget", budgetMinField), field("Maximum budget", budgetMaxField),
-                field("Sort by", sortBox), searchButton, browseButton, portfolio);
-        filters.getStyleClass().add("panel");
-        filters.setMinWidth(152);
-        filters.setPrefWidth(158);
-        filters.setMaxWidth(158);
-        filters.setMaxHeight(Region.USE_PREF_SIZE);
-        browseButton.getStyleClass().add("secondary");
-        var results = new VBox(12, resultCount, cards);
-        results.setMinWidth(0);
-        HBox.setHgrow(results, Priority.ALWAYS);
-        var body = new HBox(16, filters, results);
-        var title = new Label("Browse gigs");
-        gigverse.ui.Theme.styleTitle(title);
-        return new VBox(12, title, new Label("Find student projects that match your skills."), body);
+        var tools = new FlowPane(8, 8, filters, sortBox, portfolio);
+        resultCount.getStyleClass().add("market-count");
+        return new VBox(14, mast, tools, options, resultCount, cards);
     }
 
     private Label heading(String text) {
@@ -127,25 +155,38 @@ public class BrowseGigsScreen extends Screen {
         resultCount.setText(gigs.isEmpty() ? "No matching gigs. Try changing your filters."
                 : gigs.size() + (gigs.size() == 1 ? " project found" : " projects found"));
         for (var gig : gigs) {
-            var art = new gigverse.ui.ProjectArt(gigverse.ui.ProjectArt.forCategory(gig.category()), 145);
+            var art = new gigverse.ui.ProjectArt(gigverse.ui.ProjectArt.forCategory(gig.category()), 168);
+            var category = new Label(gig.category());
+            category.getStyleClass().add("market-category");
+            var cover = new javafx.scene.layout.StackPane(art, category);
+            javafx.scene.layout.StackPane.setAlignment(category, javafx.geometry.Pos.BOTTOM_LEFT);
+            javafx.scene.layout.StackPane.setMargin(category, new Insets(10));
+            var clip = new javafx.scene.shape.Rectangle();
+            clip.widthProperty().bind(cover.widthProperty());
+            clip.heightProperty().bind(cover.heightProperty());
+            clip.setArcWidth(16); clip.setArcHeight(16);
+            cover.setClip(clip);
             var title = heading(gig.title());
             title.setWrapText(true);
-            title.setMinHeight(44);
-            var open = new Button("View project");
+            title.setMinHeight(48);
+            var client = new Label("Posted by " + gig.clientName());
+            client.getStyleClass().add("muted");
+            var due = new Label("Due " + gig.deadline().format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ENGLISH)));
+            due.getStyleClass().add("muted");
+            var number = java.text.NumberFormat.getNumberInstance(java.util.Locale.UK);
+            var budget = heading(number.format(gig.budgetMin()) + " – " + number.format(gig.budgetMax()));
+            var open = new Button("View brief");
+            open.getStyleClass().add("secondary");
             open.setOnAction(e -> run(() -> showProject(config.gigs().selectGig(gig.gigId()))));
-            var category = new Label(gig.category());
-            category.getStyleClass().add("category-label");
-            var author = new Label(gig.clientName() + "   ·   Due " + gig.deadline());
-            author.getStyleClass().add("muted");
-            var budget = new Label("Budget  " + gig.budgetMin() + " – " + gig.budgetMax());
-            budget.getStyleClass().add("account-name");
-            var info = new VBox(8, category, title, author, new javafx.scene.control.Separator(), budget, open);
+            var footer = new FlowPane(12, 6, new VBox(2, new Label("Project budget"), budget), open);
+            footer.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            var info = new VBox(7, client, title, due, new javafx.scene.control.Separator(), footer);
             info.getStyleClass().add("card-copy");
-            var card = new VBox(art, info);
+            var card = new VBox(cover, info);
             card.prefWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> {
                 double width = cards.getWidth();
-                int columns = Math.max(1, (int)((width + 12) / 230));
-                return Math.max(190, Math.floor((width - 12 * (columns - 1)) / columns));
+                int columns = Math.max(1, (int)((width + 12) / 268));
+                return Math.max(200, Math.min(430, Math.floor((width - 12 * (columns - 1)) / columns)));
             }, cards.widthProperty()));
             card.getStyleClass().add("project-card");
             cards.getChildren().add(card);
