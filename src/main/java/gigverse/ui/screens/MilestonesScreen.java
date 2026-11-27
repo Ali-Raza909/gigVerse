@@ -29,7 +29,7 @@ public class MilestonesScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        ContractMilestones picker = new ContractMilestones(config.contracts());
+        ContractMilestones picker = new ContractMilestones(config.contracts(), nav);
         TextField titleField = new TextField();
         TextArea descriptionField = new TextArea();
         descriptionField.setPrefRowCount(3);

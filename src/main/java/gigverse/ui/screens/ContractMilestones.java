@@ -6,6 +6,7 @@ import gigverse.bl.dto.MilestoneView;
 import gigverse.bl.exception.BusinessRuleException;
 import gigverse.bl.exception.GigVerseException;
 import gigverse.ui.ErrorHandler;
+import gigverse.ui.Navigator;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -17,7 +18,7 @@ final class ContractMilestones extends VBox {
     private final ListView<MilestoneView> milestones = new ListView<>();
     private final Label description = new Label();
 
-    ContractMilestones(ContractController controller) {
+    ContractMilestones(ContractController controller, Navigator nav) {
         super(6);
         this.controller = controller;
         contracts.setPromptText("Select your contract");
@@ -31,14 +32,14 @@ final class ContractMilestones extends VBox {
             try {
                 refresh();
             } catch (GigVerseException ex) {
-                ErrorHandler.show(ex);
+                ErrorHandler.show(nav, ex);
             }
         });
         try {
             contracts.getItems().setAll(controller.myContracts());
             contracts.getSelectionModel().selectFirst();
         } catch (GigVerseException ex) {
-            ErrorHandler.show(ex);
+            ErrorHandler.show(nav, ex);
         }
     }
 

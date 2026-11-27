@@ -2,7 +2,6 @@ package gigverse.ui;
 
 import gigverse.bl.exception.GigVerseException;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Region;
 import javafx.scene.control.Label;
@@ -46,14 +45,10 @@ public abstract class Screen {
         try {
             action.run();
         } catch (GigVerseException e) {
-            ErrorHandler.show(e);
+            ErrorHandler.show(nav, e);
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("GigVerse");
-            alert.setHeaderText(null);
             String message = e.getMessage();
-            alert.setContentText(message == null || message.isBlank() ? "Unexpected error." : message);
-            alert.showAndWait();
+            nav.error(message == null || message.isBlank() ? "Unexpected error." : message);
         }
     }
 }

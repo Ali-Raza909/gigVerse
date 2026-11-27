@@ -24,7 +24,7 @@ public class SubmitWorkScreen extends Screen {
 
     @Override
     protected Parent buildContent() {
-        ContractMilestones picker = new ContractMilestones(config.contracts());
+        ContractMilestones picker = new ContractMilestones(config.contracts(), nav);
         TextField deliverableField = new TextField();
         TextArea notesField = new TextArea();
         notesField.setPrefRowCount(4);

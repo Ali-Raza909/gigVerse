@@ -22,14 +22,10 @@ public class DashboardScreen extends Screen {
     }
 
     private void showReport(String title, String text) {
-        var dialog = new javafx.scene.control.Dialog<Void>();
-        dialog.setTitle(title);
         var report = new javafx.scene.control.TextArea(text);
         report.setEditable(false);
-        report.setPrefSize(640, 380);
-        dialog.getDialogPane().setContent(report);
-        dialog.getDialogPane().getButtonTypes().add(javafx.scene.control.ButtonType.CLOSE);
-        dialog.showAndWait();
+        report.setPrefSize(560, 300);
+        nav.showReport(title, report);
     }
 
     @Override

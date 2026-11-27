@@ -107,6 +107,7 @@ gigverse\bl\dto\MilestoneData.class
 gigverse\bl\domain\ContractStatus$3.class
 gigverse\bl\domain\MilestoneStatus$7.class
 gigverse\bl\repository\UniversityRepository.class
+gigverse\ui\PopupWindow.class
 gigverse\db\Database.class
 gigverse\bl\domain\GigStatus.class
 gigverse\ui\ErrorHandler.class
@@ -114,6 +115,7 @@ gigverse\bl\spi\EnrollmentService.class
 gigverse\bl\controller\BidController.class
 gigverse\db\OracleGigRepository.class
 gigverse\ui\screens\LoginScreen.class
+gigverse\App$1.class
 gigverse\bl\controller\BaseController.class
 gigverse\bl\domain\state\MilestoneState.class
 gigverse\bl\exception\AuthenticationException.class

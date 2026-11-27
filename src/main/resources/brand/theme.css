@@ -6,6 +6,8 @@
 .masthead { -fx-padding: 9 30; -fx-background-color: #f5eee4; -fx-border-color: transparent transparent #cfbdaa transparent; }
 .page-frame { -fx-padding: 20 26; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: #faf7f1; }
+.popup-content { -fx-background-color: #faf7f1; }
+.popup-title { -fx-font-size: 19px; -fx-font-weight: bold; }
 .label { -fx-text-fill: #102846; }
 .page-title { -fx-font-size: 30px; -fx-font-weight: bold; }
 .section-title { -fx-font-size: 18px; -fx-font-weight: bold; }
@@ -24,6 +26,3 @@
 .text-area { -fx-padding: 1; }
 .text-area .content { -fx-background-color: white; -fx-padding: 9 10; }
 .text-area:focused, .text-field:focused, .combo-box-base:focused { -fx-border-color: #ac410f; -fx-effect: dropshadow(gaussian, #ffb497, 3, 0.5, 0, 0); }
-.notice { -fx-padding: 9 28; -fx-background-color: #ffecd9; -fx-border-color: transparent transparent #ef6629 transparent; }
-.notice .label { -fx-font-weight: bold; }
-.notice .button { -fx-background-color: transparent; -fx-text-fill: #713516; -fx-underline: true; }
