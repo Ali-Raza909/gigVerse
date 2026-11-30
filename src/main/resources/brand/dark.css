@@ -36,3 +36,5 @@
 
 .market-category { -fx-text-fill: #20354c; }
 .portfolio-tab:focused { -fx-text-fill: #ffc5a7; }
+
+.page-copy { -fx-text-fill: #b2bdcb; }

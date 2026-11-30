@@ -89,8 +89,9 @@ public class PaymentScreen extends Screen {
         settlement.getChildren().addAll(approveButton, statusLabel);
         delivery.getStyleClass().add("panel");
         settlement.getStyleClass().add("panel");
-        VBox root = new VBox(14, new Label("Payments"), delivery, settlement);
+        VBox root = new VBox(16, gigverse.ui.Theme.pageHeading("Settlement", "Payments", "Review the delivered work, complete checkout, and track payout."), delivery, settlement);
         root.setPadding(new Insets(16));
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

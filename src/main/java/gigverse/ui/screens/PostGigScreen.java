@@ -113,9 +113,9 @@ public class PostGigScreen extends Screen {
         var split = new javafx.scene.layout.HBox(12, editor, sidebar);
         sidebar.visibleProperty().bind(split.widthProperty().greaterThan(700));
         sidebar.managedProperty().bind(sidebar.visibleProperty());
-        var title = new Label("Post a project");
-        gigverse.ui.Theme.styleTitle(title);
-        var root = new VBox(12, title, new Label("Describe the work and the skills you need from a freelancer."), split);
+        var heading = gigverse.ui.Theme.pageHeading("Client workspace", "Post a project", "Describe the work and the skills you need from a freelancer.");
+        var root = new VBox(16, heading, split);
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

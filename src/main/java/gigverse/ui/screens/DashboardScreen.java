@@ -23,13 +23,11 @@ public class DashboardScreen extends Screen {
     @Override
     protected Parent buildContent() {
         nav.openWorkspace(config);
-        var title = new Label("Welcome back, " + nav.accountName().split(" ", 2)[0]);
-        Theme.styleTitle(title);
-        var lead = new Label("Manage your projects, review bids, and track work through delivery.");
-        Theme.styleSubtitle(lead);
+        var heading = Theme.pageHeading("Your workspace", "Welcome back, " + nav.accountName().split(" ", 2)[0],
+                "Manage projects, review bids, and track work through delivery.");
         var post = new Button("+  Post a project");
         post.setOnAction(e -> nav.go(new PostGigScreen(nav, config)));
-        var head = new javafx.scene.layout.BorderPane(new VBox(4, title, lead));
+        var head = new javafx.scene.layout.BorderPane(heading);
         head.setRight(post);
         javafx.scene.layout.BorderPane.setAlignment(post, Pos.CENTER_RIGHT);
 

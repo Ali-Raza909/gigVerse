@@ -64,12 +64,14 @@ public class ReviewScreen extends Screen {
         form.addRow(2, new Label("Comment"), commentField);
 
         VBox root = new VBox(10,
-                new Label("Submit Review"),
+                gigverse.ui.Theme.pageHeading("Close the loop", "Leave a review", "A specific, thoughtful rating helps the next collaborator decide."),
                 form,
                 submitButton,
                 statusLabel
         );
         root.setPadding(new Insets(16));
+        root.setSpacing(16);
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

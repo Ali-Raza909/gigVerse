@@ -97,11 +97,13 @@ public class BrowseGigsScreen extends Screen {
         HBox.setHgrow(keywordField, Priority.ALWAYS);
         var searchRow = new HBox(8, keywordField, search);
         var title = new Label("Browse gigs");
+        var kicker = new Label("STUDENT OPPORTUNITIES");
+        kicker.getStyleClass().add("page-kicker");
         title.getStyleClass().add("market-title");
         var intro = new Label("Discover projects that match your portfolio skills.");
         intro.getStyleClass().add("market-intro");
         intro.setWrapText(true);
-        var mast = new VBox(9, title, intro, searchRow);
+        var mast = new VBox(9, kicker, title, intro, searchRow);
         mast.getStyleClass().add("market-mast");
         VBox.setMargin(searchRow, new Insets(6,0,0,0));
 

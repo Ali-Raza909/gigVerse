@@ -100,12 +100,14 @@ public class MilestonesScreen extends Screen {
         FlowPane actions = new FlowPane(8, 8, addButton, removeButton, proposeButton, reviewButton, agreeButton);
 
         VBox root = new VBox(10,
-                new Label("Milestones"),
+                gigverse.ui.Theme.pageHeading("Project plan", "Milestones", "Break the work into dates and amounts both sides can agree on."),
                 form,
                 actions,
                 statusLabel
         );
         root.setPadding(new Insets(16));
+        root.setSpacing(16);
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

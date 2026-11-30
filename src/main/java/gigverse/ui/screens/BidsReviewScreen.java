@@ -102,7 +102,7 @@ public class BidsReviewScreen extends Screen {
         HBox actions = new HBox(8, viewButton, acceptButton);
 
         VBox root = new VBox(10,
-                new Label("Review / Accept Bids"),
+                gigverse.ui.Theme.pageHeading("Client workspace", "Review bids", "Compare offers and select the collaborator who fits the work."),
                 top,
                 new Label("Bids"),
                 bidsList,
@@ -112,6 +112,8 @@ public class BidsReviewScreen extends Screen {
                 detailsArea
         );
         root.setPadding(new Insets(16));
+        root.setSpacing(16);
+        root.getStyleClass().add("workspace-sheet");
         if (initialGig != null) {
             gigIdField.setText(initialGig.toString());
             loadButton.fire();

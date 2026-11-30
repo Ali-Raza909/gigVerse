@@ -54,12 +54,14 @@ public class SubmitWorkScreen extends Screen {
         form.addRow(2, new Label("Notes"), notesField);
 
         VBox root = new VBox(10,
-                new Label("Submit Work"),
+                gigverse.ui.Theme.pageHeading("Delivery", "Submit work", "Share a final link or file path with a note for the client."),
                 form,
                 submitWorkButton,
                 statusLabel
         );
         root.setPadding(new Insets(16));
+        root.setSpacing(16);
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

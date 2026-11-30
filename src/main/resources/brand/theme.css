@@ -101,4 +101,23 @@
 .market-category { -fx-font-weight: bold; -fx-padding: 4 9; -fx-text-fill: #20354c; -fx-background-color: #fff3dd; -fx-background-radius: 16; }
 .filter-toggle { -fx-background-radius: 7; -fx-padding: 7 13; -fx-cursor: hand; }
 .filter-toggle:selected { -fx-background-color: #284a67; -fx-text-fill: white; }
+
+/* Studio refinement: quiet editorial hierarchy instead of generic dashboard decoration. */
+.page-frame { -fx-padding: 26 30 38 30; }
+.page-title { -fx-font-size: 31px; -fx-font-weight: 700; }
+.section-title, .popup-title { -fx-font-weight: 700; }
+.page-kicker { -fx-text-fill: #9f4436; -fx-font-size: 11px; -fx-font-weight: 700; -fx-letter-spacing: .7px; }
+.page-copy { -fx-text-fill: #626979; -fx-font-size: 13px; }
+.page-heading { -fx-padding: 0 0 3 0; }
+.panel, .paper, .workspace-sheet, .project-card, .popup-content, .sign-in-form {
+    -fx-background-radius: 10; -fx-border-radius: 10;
+}
+.panel { -fx-padding: 16; }
+.workspace-sheet, .paper { -fx-padding: 24; }
+.button, .menu-button { -fx-background-radius: 7; -fx-border-radius: 7; -fx-padding: 9 14; }
+.text-field { -fx-padding: 9 11; }
+.text-field, .text-area, .combo-box-base, .list-view { -fx-border-radius: 6; -fx-background-radius: 6; }
+.project-card { -fx-effect: dropshadow(gaussian, rgba(23,32,51,.08), 12, .12, 0, 3); }
+.status-pill { -fx-font-size: 11px; -fx-font-weight: 700; -fx-padding: 3 9; }
+.cover-note { -fx-text-fill: #c6d8e7; -fx-padding: 0 27 24 27; }
 .card-copy { -fx-padding: 14; }

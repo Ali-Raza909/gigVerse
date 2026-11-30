@@ -69,7 +69,9 @@ public class LoginScreen extends Screen {
         var headline = new Label("The campus gig exchange");
         headline.getStyleClass().add("cover-title");
         headline.setWrapText(true);
-        var poster = new VBox(artwork, headline);
+        var poster = new VBox(artwork, headline, note);
+        var note = new Label("A working desk for students who make things happen between lectures.");
+        note.getStyleClass().add("cover-note");
         poster.getStyleClass().add("cover-panel");
         var spread = new GridPane();
         var left = new javafx.scene.layout.ColumnConstraints();

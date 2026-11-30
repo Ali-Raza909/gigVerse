@@ -89,6 +89,7 @@ public class RegisterScreen extends Screen {
             Theme.styleWarning(subtitle);
         }
         Theme.styleSubtitle(message);
+        form.getStyleClass().add("panel");
 
         VBox actions = new VBox(10, sendCodeButton, verifyButton, backButton);
         actions.setAlignment(Pos.CENTER);
@@ -97,6 +98,7 @@ public class RegisterScreen extends Screen {
         backButton.setMaxWidth(Double.MAX_VALUE);
 
         VBox card = new VBox(16, title, subtitle, form, actions, message);
+        card.getStyleClass().add("workspace-sheet");
         card.setMaxWidth(520);
         card.setPadding(new Insets(30));
         Theme.styleCard(card);

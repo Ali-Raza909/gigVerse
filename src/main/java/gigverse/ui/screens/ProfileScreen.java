@@ -183,8 +183,9 @@ public class ProfileScreen extends Screen {
         }
         editProject.setAnimated(false);
         identity.getStyleClass().add("profile-identity");
-        VBox root = new VBox(16, new Label("My portfolio"), identity, pane);
+        VBox root = new VBox(16, gigverse.ui.Theme.pageHeading("Freelancer profile", "My portfolio", "Keep your proof of work, skills, and payout details current."), identity, pane);
         root.setPadding(new Insets(16));
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

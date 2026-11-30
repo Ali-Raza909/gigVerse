@@ -63,13 +63,15 @@ public class ContractScreen extends Screen {
         detailsArea.setWrapText(true);
 
         VBox root = new VBox(10,
-                new Label("Generate / Confirm Contract"),
+                gigverse.ui.Theme.pageHeading("Agreement", "Confirm contract", "Turn an accepted bid into a clear shared commitment."),
                 form,
                 statusLabel,
                 new Label("Details"),
                 detailsArea
         );
         root.setPadding(new Insets(16));
+        root.setSpacing(16);
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

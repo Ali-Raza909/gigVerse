@@ -76,9 +76,10 @@ public class BidScreen extends Screen {
         form.addRow(1, new Label("Delivery days"), deliveryDaysField);
         form.addRow(2, new Label("Proposal"), proposalField);
         form.addRow(3, new Label(""), confirmAboveBudget);
+        form.getStyleClass().add("panel");
 
         VBox root = new VBox(10,
-                new Label("Place Bid"),
+                gigverse.ui.Theme.pageHeading("Freelancer workspace", "Place a bid", "Make a clear offer with a realistic delivery date."),
                 gigInfo,
                 form,
                 submitButton,
@@ -86,6 +87,8 @@ public class BidScreen extends Screen {
                 backButton
         );
         root.setPadding(new Insets(16));
+        root.setSpacing(16);
+        root.getStyleClass().add("workspace-sheet");
         return root;
     }
 

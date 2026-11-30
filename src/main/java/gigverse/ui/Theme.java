@@ -11,6 +11,21 @@ public final class Theme {
     public static void styleTitle(Label title) { title.getStyleClass().add("page-title"); }
     public static void styleSubtitle(Label label) { label.getStyleClass().add("subtitle"); label.setWrapText(true); }
     public static void styleWarning(Label label) { label.getStyleClass().add("warning"); label.setWrapText(true); }
+    /** A compact, consistent editorial heading for workflow screens. */
+    public static VBox pageHeading(String kicker, String titleText, String copyText) {
+        Label kickerLabel = new Label(kicker == null ? "" : kicker.toUpperCase(java.util.Locale.ROOT));
+        kickerLabel.getStyleClass().add("page-kicker");
+        kickerLabel.setVisible(kicker != null && !kicker.isBlank());
+        kickerLabel.setManaged(kickerLabel.isVisible());
+        Label title = new Label(titleText);
+        styleTitle(title);
+        Label copy = new Label(copyText == null ? "" : copyText);
+        copy.getStyleClass().add("page-copy");
+        copy.setWrapText(true);
+        VBox heading = new VBox(4, kickerLabel, title, copy);
+        heading.getStyleClass().add("page-heading");
+        return heading;
+    }
     public static void styleCard(Region region) { region.getStyleClass().add("paper"); }
 
     public static void apply(Node node) {
