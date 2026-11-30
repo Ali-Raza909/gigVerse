@@ -72,6 +72,7 @@ public class RegisterScreen extends Screen {
         GridPane form = new GridPane();
         form.setHgap(12);
         form.setVgap(12);
+        form.getStyleClass().add("form-panel");
         form.addRow(0, new Label("Name"), nameField);
         form.addRow(1, new Label("University email"), emailField);
         form.addRow(2, new Label("Roll number"), rollNoField);

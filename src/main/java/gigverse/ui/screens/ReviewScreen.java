@@ -59,6 +59,7 @@ public class ReviewScreen extends Screen {
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
+        form.getStyleClass().add("form-panel");
         form.addRow(0, new Label("Contract ID"), contractIdField);
         form.addRow(1, new Label("Rating"), stars);
         form.addRow(2, new Label("Comment"), commentField);

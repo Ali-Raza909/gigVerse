@@ -98,6 +98,7 @@ public class ProfileScreen extends Screen {
         GridPane itemForm = new GridPane();
         itemForm.setHgap(8);
         itemForm.setVgap(8);
+        itemForm.getStyleClass().add("form-panel");
         itemForm.addRow(0, new Label("Project number"), itemIdField);
         itemForm.addRow(1, new Label("Title"), titleField);
         itemForm.addRow(2, new Label("Description"), descriptionField);
@@ -141,6 +142,7 @@ public class ProfileScreen extends Screen {
         GridPane payoutForm = new GridPane();
         payoutForm.setHgap(8);
         payoutForm.setVgap(8);
+        payoutForm.getStyleClass().add("form-panel");
         payoutForm.addRow(0, new Label("Account number or IBAN"), accountRefField);
         payoutForm.addRow(1, new Label("Account holder’s name"), accountTitleField);
         payoutForm.addRow(2, new Label("Bank or wallet provider"), providerField);

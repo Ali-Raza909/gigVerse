@@ -22,8 +22,35 @@ final class ContractMilestones extends VBox {
         super(6);
         this.controller = controller;
         contracts.setPromptText("Select your contract");
+        milestones.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(MilestoneView item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+                Label title = new Label(item.title());
+                title.getStyleClass().add("section-title");
+                title.setWrapText(true);
+                Label status = new Label(item.status().name().replace('_', ' ').toLowerCase(java.util.Locale.ROOT));
+                status.getStyleClass().add("status-pill");
+                javafx.scene.layout.HBox top = new javafx.scene.layout.HBox(10, title, status);
+                top.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+                javafx.scene.layout.HBox.setHgrow(title, javafx.scene.layout.Priority.ALWAYS);
+                Label meta = new Label("Due " + item.due() + "  ·  " + item.amount());
+                meta.getStyleClass().add("muted");
+                javafx.scene.layout.VBox card = new javafx.scene.layout.VBox(4, top, meta);
+                card.getStyleClass().add("selection-card");
+                setText(null);
+                setGraphic(card);
+            }
+        });
         milestones.setPrefHeight(145);
         description.setWrapText(true);
+        description.getStyleClass().add("page-copy");
+        getStyleClass().add("milestone-picker");
         milestones.setPlaceholder(new Label("No milestones for this contract."));
         milestones.getSelectionModel().selectedItemProperty().addListener((o, old, item) ->
                 description.setText(item == null ? "" : item.description()));

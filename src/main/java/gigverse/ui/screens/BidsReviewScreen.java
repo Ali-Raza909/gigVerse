@@ -92,6 +92,7 @@ public class BidsReviewScreen extends Screen {
         GridPane top = new GridPane();
         top.setHgap(8);
         top.setVgap(8);
+        top.getStyleClass().add("form-panel");
         top.addRow(0, new Label("My Gig ID"), gigIdField, loadButton);
 
         bidsList.setPrefHeight(160);

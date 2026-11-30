@@ -49,6 +49,7 @@ public class SubmitWorkScreen extends Screen {
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
+        form.getStyleClass().add("form-panel");
         form.add(picker, 0, 0, 2, 1);
         form.addRow(1, new Label("Deliverable"), deliverableField);
         form.addRow(2, new Label("Notes"), notesField);

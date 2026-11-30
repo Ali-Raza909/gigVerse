@@ -38,3 +38,10 @@
 .portfolio-tab:focused { -fx-text-fill: #ffc5a7; }
 
 .page-copy { -fx-text-fill: #b2bdcb; }
+
+.milestone-picker, .form-panel { -fx-background-color: #202d3c; -fx-border-color: #3c4d61; }
+.milestone-picker .list-view { -fx-border-color: #465b70; }
+.milestone-picker .list-cell:filled:selected, .list-view .list-cell:filled:selected { -fx-background-color: #344f68; -fx-text-fill: #f1f5fa; }
+.milestone-picker .list-cell:filled:hover, .list-view .list-cell:filled:hover { -fx-background-color: #293d50; }
+.field-help { -fx-text-fill: #aebaca; }
+.selection-card .label { -fx-text-fill: #edf2f8; }

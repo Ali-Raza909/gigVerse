@@ -55,6 +55,7 @@ public class ContractScreen extends Screen {
         GridPane form = new GridPane();
         form.setHgap(8);
         form.setVgap(8);
+        form.getStyleClass().add("form-panel");
         form.addRow(0, new Label("Bid ID"), bidIdField, loadButton);
         form.addRow(1, new Label("Contract ID"), contractIdField, confirmButton);
 
