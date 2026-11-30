@@ -7,6 +7,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.application.Platform;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -14,14 +15,19 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         Navigator nav = new Navigator();
+        var visualBounds = Screen.getPrimary().getVisualBounds();
+        double windowWidth = Math.min(1060, Math.max(1, visualBounds.getWidth() - 40));
+        double windowHeight = Math.min(720, Math.max(1, visualBounds.getHeight() - 80));
         stage.initStyle(javafx.stage.StageStyle.DECORATED);
         stage.setResizable(true);
-        stage.setMinWidth(760);
-        stage.setMinHeight(540);
+        stage.setMinWidth(Math.min(760, windowWidth));
+        stage.setMinHeight(Math.min(540, windowHeight));
         stage.setTitle("GigVerse");
         stage.getIcons().add(new javafx.scene.image.Image(App.class.getResource("/brand/icon.png").toExternalForm()));
-        stage.setScene(new Scene(nav.root(), 1060, 720));
+        stage.setScene(new Scene(nav.root(), windowWidth, windowHeight));
         stage.show();
+        stage.setX(visualBounds.getMinX() + (visualBounds.getWidth() - stage.getWidth()) / 2);
+        stage.setY(visualBounds.getMinY() + (visualBounds.getHeight() - stage.getHeight()) / 2);
         connect(nav, stage);
     }
 
