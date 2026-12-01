@@ -23,14 +23,24 @@ public class PaymentScreen extends Screen {
     private final Label statusLabel = new Label();
     private final Hyperlink checkoutLink = new Hyperlink();
 
+    private final Long initialContract;
+    private final Long initialMilestone;
+
     public PaymentScreen(Navigator nav, AppConfig config) {
+        this(nav, config, null, null);
+    }
+
+    PaymentScreen(Navigator nav, AppConfig config, Long contract, Long milestone) {
         super(nav);
         this.config = config;
+        initialContract = contract;
+        initialMilestone = milestone;
     }
 
     @Override
     protected Parent buildContent() {
         ContractMilestones picker = new ContractMilestones(config.contracts(), nav);
+        if (initialContract != null) picker.select(initialContract, initialMilestone);
         picker.onMilestoneChange(() -> {
             detailsArea.clear();
             checkoutLink.setVisible(false);

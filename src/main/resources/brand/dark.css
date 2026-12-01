@@ -45,3 +45,13 @@
 .milestone-picker .list-cell:filled:hover, .list-view .list-cell:filled:hover { -fx-background-color: #293d50; }
 .field-help { -fx-text-fill: #aebaca; }
 .selection-card .label { -fx-text-fill: #edf2f8; }
+
+.session-note { -fx-background-color: #283645; }
+.ledger-row { -fx-border-color: #394957 transparent transparent transparent; }
+.choice-card { -fx-background-color: #202c38; -fx-border-color: #425261; }
+.choice-card:selected { -fx-background-color: #323337; -fx-border-color: #ff9974; }
+.choice-card:focused { -fx-border-color: #96bad5; }
+.auth-story .auth-headline, .auth-story .timeline-title { -fx-text-fill: white; }
+.auth-story .auth-highlight, .auth-story .timeline-dot { -fx-text-fill: #f2b544; }
+
+.radio-button.choice-title { -fx-text-fill: #edf2f8; }

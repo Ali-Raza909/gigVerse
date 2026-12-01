@@ -71,6 +71,12 @@ final class ContractMilestones extends VBox {
         }
     }
 
+    void select(long contract, Long milestone) {
+        contracts.getItems().stream().filter(c -> c.contractId() == contract).findFirst().ifPresent(contracts::setValue);
+        if (milestone != null) milestones.getItems().stream().filter(m -> m.id() == milestone)
+                .findFirst().ifPresent(milestones.getSelectionModel()::select);
+    }
+
     javafx.beans.binding.BooleanBinding noMilestone() {
         return milestones.getSelectionModel().selectedItemProperty().isNull();
     }

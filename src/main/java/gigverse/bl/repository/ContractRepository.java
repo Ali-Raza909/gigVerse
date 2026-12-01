@@ -16,5 +16,9 @@ public interface ContractRepository {
 
     List<Contract> findForUser(UUID userId);
 
+    record Parties(String client, String freelancer) {}
+
+    Optional<Parties> findParties(Long contractId, UUID participant);
+
     void save(Contract contract);
 }

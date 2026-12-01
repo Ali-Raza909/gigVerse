@@ -32,10 +32,9 @@ public abstract class Screen {
         frame.setAlignment(javafx.geometry.Pos.TOP_CENTER);
         frame.getStyleClass().add("page-frame");
         ScrollPane scroll = new ScrollPane(frame);
-        if (root.getStyleClass().contains("cover") && root instanceof Region cover) {
-            cover.setMaxWidth(940);
-            cover.setMaxHeight(Region.USE_PREF_SIZE);
-            frame.setAlignment(javafx.geometry.Pos.CENTER);
+        if (root.getStyleClass().contains("auth-spread")) {
+            frame.getStyleClass().remove("page-frame");
+            ((Region)root).setMaxWidth(Double.MAX_VALUE);
             scroll.setFitToHeight(true);
         }
         scroll.setFitToWidth(true);

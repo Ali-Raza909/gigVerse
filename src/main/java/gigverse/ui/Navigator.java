@@ -18,10 +18,11 @@ public final class Navigator {
     private final VBox rail = new VBox(5);
     private final java.util.Map<Class<?>, Button> destinations = new java.util.HashMap<>();
     private final TextField search = new TextField();
-    private final javafx.beans.property.DoubleProperty railWidth = new javafx.beans.property.SimpleDoubleProperty(184);
+    private final javafx.beans.property.DoubleProperty railWidth = new javafx.beans.property.SimpleDoubleProperty(222);
     private final java.util.prefs.Preferences preferences = java.util.prefs.Preferences.userNodeForPackage(Navigator.class);
     private final javafx.beans.property.BooleanProperty dark = new javafx.beans.property.SimpleBooleanProperty();
     private AppConfig config;
+    private final Button profile = new Button();
     private final AccountPortrait portrait = new AccountPortrait();
     private final Label accountName = new Label();
     private java.util.UUID currentAccount;
@@ -43,21 +44,15 @@ public final class Navigator {
         search.setAccessibleText("Search gigs by keyword");
         search.setPrefColumnCount(24);
         search.setOnAction(e -> go(new BrowseGigsScreen(this, config, search.getText())));
-        var spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
         var accountCaption = new Label("My profile");
         accountCaption.getStyleClass().add("muted");
         accountName.getStyleClass().add("account-name");
         var identity = new HBox(10, portrait(38), new VBox(0, accountName, accountCaption));
         identity.setAlignment(Pos.CENTER_LEFT);
-        var profile = new Button("", identity);
+        profile.setGraphic(identity);
         profile.setAccessibleText("My profile");
         profile.getStyleClass().add("account-button");
         profile.setOnAction(e -> go(new ProfileScreen(this, config)));
-        var bar = new HBox(12, search, spacer, themeButton(), profile);
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.getStyleClass().add("utility-bar");
-        workspace.setTop(bar);
         root.getStylesheets().add(getClass().getResource("/brand/theme.css").toExternalForm());
         String night = getClass().getResource("/brand/dark.css").toExternalForm();
         dark.addListener((obs, previous, enabled) -> {
@@ -67,6 +62,9 @@ public final class Navigator {
         });
         dark.set(preferences.getBoolean("dark-theme", false));
     }
+
+    public Region workspaceLogo() { return brand(true); }
+    public Button appearanceControl() { return themeButton(); }
 
     private Button themeButton() {
         var toggle = new Button();
@@ -103,12 +101,13 @@ public final class Navigator {
         if (current == config) return;
         config = current;
         var mark = brand(true);
-        rail.getChildren().add(mark);
+        rail.getChildren().addAll(mark, search);
         route("Dashboard", 0xe80f, DashboardScreen.class, DashboardScreen::new);
         route("Browse gigs", 0xe721, BrowseGigsScreen.class, BrowseGigsScreen::new);
-        route("Post a project", 0xe710, PostGigScreen.class, PostGigScreen::new);
+        route("My gigs", 0xe8fd, DashboardScreen.MyGigs.class, DashboardScreen.MyGigs::new);
+        route("My bids", 0xe898, DashboardScreen.MyBids.class, DashboardScreen.MyBids::new);
         rail.getChildren().add(new Separator());
-        route("Review bids", 0xe8fd, BidsReviewScreen.class, BidsReviewScreen::new);
+
         route("Contracts", 0xe8b7, ContractScreen.class, ContractScreen::new);
         route("Milestones", 0xe823, MilestonesScreen.class, MilestonesScreen::new);
         route("Submit work", 0xe898, SubmitWorkScreen.class, SubmitWorkScreen::new);
@@ -130,7 +129,7 @@ public final class Navigator {
                 go(new LoginScreen(this, config));
             }
         });
-        rail.getChildren().add(logout);
+        rail.getChildren().addAll(themeButton(), logout, profile);
     }
 
     private Button railButton(String title, int glyph) {
@@ -177,7 +176,7 @@ public final class Navigator {
         Parent content = screen.show();
         if (config == null || screen instanceof LoginScreen || screen instanceof RegisterScreen) {
             root.setLeft(null);
-            root.setTop(publicHeader);
+            root.setTop(null);
             root.setCenter(content);
             search.clear();
             return;

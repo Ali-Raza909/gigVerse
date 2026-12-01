@@ -16,8 +16,8 @@ public class App extends Application {
     public void start(Stage stage) {
         Navigator nav = new Navigator();
         var visualBounds = Screen.getPrimary().getVisualBounds();
-        double windowWidth = Math.min(1060, Math.max(1, visualBounds.getWidth() - 40));
-        double windowHeight = Math.min(720, Math.max(1, visualBounds.getHeight() - 80));
+        double windowWidth = Math.min(1280, Math.max(1, visualBounds.getWidth() - 40));
+        double windowHeight = Math.min(800, Math.max(1, visualBounds.getHeight() - 80));
         stage.initStyle(javafx.stage.StageStyle.DECORATED);
         stage.setResizable(true);
         stage.setMinWidth(Math.min(760, windowWidth));

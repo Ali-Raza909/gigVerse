@@ -39,6 +39,10 @@ public class RegisterScreen extends Screen {
         TextField codeField = gigverse.ui.Inputs.integer();
 
         Label message = new Label();
+        message.setWrapText(true);
+        VBox details = new VBox(14);
+        VBox verify = new VBox(14);
+        Label step = DeskLayout.text("1  Your details     /     2  Email code     /     3  Enrollment check", "field-caption");
 
         Button sendCodeButton = new Button("Send code");
         sendCodeButton.setOnAction(e -> run(() -> {
@@ -52,6 +56,11 @@ public class RegisterScreen extends Screen {
             );
             config.auth().submitRegistration(data);
             String code = config.email() == null ? null : config.email().getLastCode(emailField.getText());
+            details.setManaged(false);
+            details.setVisible(false);
+            verify.setManaged(true);
+            verify.setVisible(true);
+            step.setText("Your details  ✓     /     2  Email code     /     3  Enrollment check");
             codeField.requestFocus();
             message.setText(code == null
                     ? "Verification code sent. Check the configured inbox."
@@ -69,45 +78,32 @@ public class RegisterScreen extends Screen {
         backButton.getStyleClass().add("secondary");
         backButton.setOnAction(e -> nav.go(new LoginScreen(nav, config)));
 
-        GridPane form = new GridPane();
-        form.setHgap(12);
-        form.setVgap(12);
-        form.getStyleClass().add("form-panel");
-        form.addRow(0, new Label("Name"), nameField);
-        form.addRow(1, new Label("University email"), emailField);
-        form.addRow(2, new Label("Roll number"), rollNoField);
-        form.addRow(3, new Label("Program"), programField);
-        form.addRow(4, new Label("Password"), passwordField);
-        form.addRow(5, new Label("Verification code"), codeField);
-
-        Label title = new Label("Create your account");
-        Theme.styleTitle(title);
-        Label subtitle = new Label(config.isDevelopmentEnrollment()
-                ? "Development mode: NUST/FAST enrollment is bypassed. Do not use real accounts."
-                : "Verify your university enrollment and start using GigVerse.");
-        Theme.styleSubtitle(subtitle);
-        if (config.isDevelopmentEnrollment()) {
-            Theme.styleWarning(subtitle);
-        }
-        Theme.styleSubtitle(message);
-        form.getStyleClass().add("panel");
-
-        VBox actions = new VBox(10, sendCodeButton, verifyButton, backButton);
-        actions.setAlignment(Pos.CENTER);
+        sendCodeButton.setText("Send verification code");
         sendCodeButton.setMaxWidth(Double.MAX_VALUE);
         verifyButton.setMaxWidth(Double.MAX_VALUE);
-        backButton.setMaxWidth(Double.MAX_VALUE);
-
-        VBox card = new VBox(16, title, subtitle, form, actions, message);
-        card.getStyleClass().add("workspace-sheet");
-        card.setMaxWidth(520);
-        card.setPadding(new Insets(30));
-        Theme.styleCard(card);
-
-        VBox root = new VBox(card);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(24));
-
-        return root;
+        var names = DeskLayout.columns(DeskLayout.field("Full name", nameField),
+                DeskLayout.field("Roll number", rollNoField), 55, 330);
+        details.getChildren().addAll(names, DeskLayout.field("University email", emailField),
+                DeskLayout.field("Program", programField), DeskLayout.field("Password", passwordField), sendCodeButton);
+        var edit = new Button("Edit details");
+        edit.getStyleClass().add("secondary");
+        edit.setOnAction(e -> {
+            config.auth().openRegistration();
+            details.setManaged(true);
+            details.setVisible(true);
+            verify.setManaged(false);
+            verify.setVisible(false);
+            step.setText("1  Your details     /     2  Email code     /     3  Enrollment check");
+            codeField.clear();
+            emailField.requestFocus();
+        });
+        verify.getChildren().addAll(message, DeskLayout.field("Email verification code", codeField), verifyButton, edit);
+        verify.setVisible(false);
+        verify.setManaged(false);
+        var form = new VBox(18, DeskLayout.text("Create your account", "page-title"), step, details, verify, backButton);
+        if (config.isDevelopmentEnrollment()) form.getChildren().add(DeskLayout.text(
+                "Demo mode · Enrollment checks are disabled. Use a test account.", "warning"));
+        form.setMaxHeight(VBox.USE_PREF_SIZE);
+        return DeskLayout.auth(nav, form);
     }
 }

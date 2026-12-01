@@ -22,14 +22,24 @@ public class MilestonesScreen extends Screen {
     private final AppConfig config;
     private final Label statusLabel = new Label();
 
+    private final Long initialContract;
+    private final Long initialMilestone;
+
     public MilestonesScreen(Navigator nav, AppConfig config) {
+        this(nav, config, null, null);
+    }
+
+    MilestonesScreen(Navigator nav, AppConfig config, Long contract, Long milestone) {
         super(nav);
         this.config = config;
+        initialContract = contract;
+        initialMilestone = milestone;
     }
 
     @Override
     protected Parent buildContent() {
         ContractMilestones picker = new ContractMilestones(config.contracts(), nav);
+        if (initialContract != null) picker.select(initialContract, initialMilestone);
         TextField titleField = new TextField();
         TextArea descriptionField = new TextArea();
         descriptionField.setPrefRowCount(3);

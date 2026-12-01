@@ -222,7 +222,9 @@ public class GigController extends BaseController {
                 clientName,
                 avg,
                 cancel,
-                skillNames
+                skillNames,
+                gig.getBids().size(),
+                gig.getBids().stream().filter(b -> b.getStatus() == gigverse.bl.domain.BidStatus.PENDING).count()
         );
     }
 }

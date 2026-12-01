@@ -18,6 +18,8 @@ public record GigDetails(
         String clientName,
         double clientAverageRating,
         int clientCancellationCount,
-        Set<String> requiredSkills
+        Set<String> requiredSkills,
+        int bidCount,
+        long pendingBids
 ) {
 }

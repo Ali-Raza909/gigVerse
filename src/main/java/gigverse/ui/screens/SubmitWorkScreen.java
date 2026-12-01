@@ -17,14 +17,24 @@ public class SubmitWorkScreen extends Screen {
     private final AppConfig config;
     private final Label statusLabel = new Label();
 
+    private final Long initialContract;
+    private final Long initialMilestone;
+
     public SubmitWorkScreen(Navigator nav, AppConfig config) {
+        this(nav, config, null, null);
+    }
+
+    SubmitWorkScreen(Navigator nav, AppConfig config, Long contract, Long milestone) {
         super(nav);
         this.config = config;
+        initialContract = contract;
+        initialMilestone = milestone;
     }
 
     @Override
     protected Parent buildContent() {
         ContractMilestones picker = new ContractMilestones(config.contracts(), nav);
+        if (initialContract != null) picker.select(initialContract, initialMilestone);
         TextField deliverableField = new TextField();
         TextArea notesField = new TextArea();
         notesField.setPrefRowCount(4);

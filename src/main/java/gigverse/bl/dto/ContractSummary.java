@@ -12,11 +12,14 @@ public record ContractSummary(
         Long gigId,
         ContractStatus status,
         BigDecimal agreedAmount,
-        LocalDate deadline
+        LocalDate deadline,
+        String title,
+        java.util.UUID freelancerId,
+        BigDecimal paidTotal
 ) {
 
     @Override public String toString() {
-        return "Contract #" + contractId + " | gig #" + gigId + " | " + agreedAmount + " | " + status;
+        return title + "  ·  Contract #" + contractId;
     }
 
     public static ContractSummary from(Contract contract) {
@@ -30,7 +33,11 @@ public record ContractSummary(
                 gigId,
                 contract.getStatus(),
                 contract.getAgreedAmount(),
-                contract.getDeadline()
+                contract.getDeadline(),
+                gigId == null ? "Project" : contract.getBid().getGig().getTitle(),
+                contract.getFreelancer().getUserId(),
+                contract.getMilestones().stream().filter(m -> m.getStatus() == gigverse.bl.domain.MilestoneStatus.PAID)
+                        .map(m -> m.getAmount()).reduce(BigDecimal.ZERO, BigDecimal::add)
         );
     }
 }

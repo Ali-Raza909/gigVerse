@@ -134,3 +134,42 @@
 .list-view .list-cell:filled:hover { -fx-background-color: #f1eee8; }
 .text-area:disabled, .text-field:disabled { -fx-opacity: .82; }
 .card-copy { -fx-padding: 14; }
+
+/* Campus workspace, shared across authentication and project workflows. */
+.root { -fx-background-color: #f5f2ec; }
+.page-title, .section-title, .metric, .auth-headline, .auth-highlight {
+    -fx-font-family: "Georgia"; -fx-font-weight: bold;
+}
+.page-title { -fx-font-size: 30px; }
+.metric { -fx-font-size: 27px; }
+.panel { -fx-background-color: #ffffff; -fx-border-color: #e6e1d6; -fx-background-radius: 14; -fx-border-radius: 14; -fx-padding: 18; }
+.page-frame { -fx-padding: 30; }
+.rail, .rail-scroll, .rail-scroll > .viewport { -fx-background-color: #191e25; }
+.rail { -fx-padding: 18 12 14 12; }
+.rail .text-field { -fx-font-size: 12px; }
+.rail .logo-plate, .auth-story .logo-plate { -fx-alignment: center-left; }
+.rail .button.account-button .account-name { -fx-text-fill: white; }
+.rail .button.account-button .muted { -fx-text-fill: #bec6ce; }
+.rail .button.account-button:hover { -fx-background-color: #343d46; }
+.button.nav-link:active { -fx-background-color: #30363d; -fx-border-color: transparent transparent transparent #e4572e; }
+.rail-grip { -fx-background-color: #20252c; }
+.auth-story { -fx-background-color: linear-gradient(to bottom right, #14181f, #18262a 60%, #1f3d3a); -fx-padding: 42 34; }
+.auth-form { -fx-padding: 44 32 30 32; }
+.auth-story .logo-plate { -fx-padding: 0; }
+.auth-headline, .auth-highlight { -fx-font-size: 32px; -fx-text-fill: white; }
+.auth-highlight { -fx-text-fill: #f2b544; }
+.auth-description { -fx-text-fill: #c1ccce; -fx-padding: 14 0 6 0; }
+.timeline-row { -fx-padding: 4 0 12 0; }
+.timeline-title { -fx-text-fill: white; -fx-font-weight: bold; }
+.timeline-note { -fx-text-fill: #b0c1c3; -fx-font-size: 12px; }
+.timeline-dot { -fx-text-fill: #f2b544; -fx-font-size: 11px; }
+.session-note { -fx-background-color: #ebe7dd; -fx-background-radius: 10; -fx-padding: 14 18; }
+.field-caption { -fx-font-weight: bold; }
+.ledger-row { -fx-padding: 12 0; -fx-border-color: #e6e1d6 transparent transparent transparent; }
+.choice-card { -fx-padding: 14; -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #dedbd4; -fx-border-radius: 12; -fx-cursor: hand; }
+.choice-card:selected { -fx-border-color: #bb4c2d; -fx-background-color: #fff9f2; }
+.choice-card:focused { -fx-border-color: #32658a; }
+.radio-button.choice-title { -fx-font-family: "Georgia"; -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #16191f; }
+.choice-title > .radio { -fx-padding: 0; -fx-background-color: transparent; }
+.choice-title > .radio > .dot { -fx-padding: 0; }
+.radio-button.choice-title:focused { -fx-background-color: -fx-faint-focus-color; -fx-border-color: #638aad; -fx-border-radius: 4; }

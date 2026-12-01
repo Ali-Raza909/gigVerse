@@ -97,6 +97,10 @@ public class ContractController extends BaseController {
         return contract.getMilestones().stream().map(gigverse.bl.dto.MilestoneView::from).toList();
     }
 
+    public ContractRepository.Parties parties(Long id) {
+        return contracts.findParties(id, requireCurrentUser()).orElseThrow(() -> new NotFoundException("Contract not found."));
+    }
+
     public void removeDraft(Long contractId, long milestoneId) {
         UUID userId = requireCurrentUser();
         uow.transactional(() -> {

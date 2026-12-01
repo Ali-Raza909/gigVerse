@@ -119,6 +119,24 @@ public class OracleContractRepository implements ContractRepository {
     }
 
     @Override
+    public Optional<Parties> findParties(Long contractId, UUID participant) {
+        String sql = "SELECT client.name, freelancer.name FROM contracts c "
+                + "JOIN students client ON client.user_id = c.client_id "
+                + "JOIN students freelancer ON freelancer.user_id = c.freelancer_id "
+                + "WHERE c.contract_id = ? AND (c.client_id = ? OR c.freelancer_id = ?)";
+        return db.withConnection(connection -> {
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, contractId);
+                ps.setString(2, participant.toString());
+                ps.setString(3, participant.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? Optional.of(new Parties(rs.getString(1), rs.getString(2))) : Optional.empty();
+                }
+            }
+        });
+    }
+
+    @Override
     public void save(Contract contract) {
         db.withConnection(connection -> {
             Long contractId = upsertContract(connection, contract);
@@ -142,13 +160,13 @@ public class OracleContractRepository implements ContractRepository {
     }
 
     private String baseSelect() {
-        return "SELECT c.contract_id, c.bid_id, b.gig_id, c.client_id, c.freelancer_id, c.agreed_amount, c.deadline, "
+        return "SELECT c.contract_id, c.bid_id, b.gig_id, g.title AS gig_title, c.client_id, c.freelancer_id, c.agreed_amount, c.deadline, "
                 + "c.created_date, c.status, "
                 + "cp.average_rating AS c_avg, cp.rating_count AS c_cnt, cp.cancellation_count, "
                 + "s.university_id AS client_university_id, "
                 + "fp.average_rating AS f_avg, fp.rating_count AS f_cnt "
                 + "FROM contracts c "
-                + "JOIN bids b ON b.bid_id = c.bid_id "
+                + "JOIN bids b ON b.bid_id = c.bid_id JOIN gigs g ON g.gig_id = b.gig_id "
                 + "JOIN client_profiles cp ON cp.user_id = c.client_id "
                 + "JOIN students s ON s.user_id = c.client_id "
                 + "JOIN freelancer_profiles fp ON fp.user_id = c.freelancer_id";
@@ -179,7 +197,7 @@ public class OracleContractRepository implements ContractRepository {
                 rs.getLong("gig_id"),
                 null,
                 rs.getString("client_university_id"),
-                null,
+                rs.getString("gig_title"),
                 null,
                 null,
                 null,

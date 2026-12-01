@@ -28,7 +28,10 @@ import javafx.scene.layout.Region;
 public class BrowseGigsScreen extends Screen {
 
     private final AppConfig config;
-    private final FlowPane cards = new FlowPane(12, 12);
+    private final VBox cards = new VBox(10);
+    private final VBox brief = DeskLayout.panel("Project brief");
+    private final Label skillsLine = DeskLayout.text("", "page-copy");
+    private java.util.Set<String> skills = java.util.Set.of();
     private final Label resultCount = new Label();
     private boolean ready;
     private final String initialQuery;
@@ -52,10 +55,12 @@ public class BrowseGigsScreen extends Screen {
     protected void onShow() {
         sortBox.getItems().setAll(GigSortOrder.values());
         if (sortBox.getValue() == null) {
-            sortBox.setValue(GigSortOrder.NEWEST);
+            sortBox.setValue(GigSortOrder.DEADLINE);
         }
         run(() -> {
             var portfolio = config.profile().getPortfolio();
+            if (portfolio != null) skills = portfolio.getSkills().stream().map(s -> s.getName()).collect(java.util.stream.Collectors.toSet());
+            skillsLine.setText(skills.isEmpty() ? "Add portfolio skills to see matching work." : "Matched to your skills: " + String.join(", ", new java.util.TreeSet<>(skills)));
             if (portfolio == null || portfolio.getSkills().isEmpty()) {
                 resultCount.setText("Add a skill to your portfolio to find matching gigs.");
             } else if (!initialQuery.isEmpty()) {
@@ -64,7 +69,7 @@ public class BrowseGigsScreen extends Screen {
                 loadSearch();
             } else {
                 ready = true;
-                loadBrowse();
+                loadSearch();
             }
         });
     }
@@ -96,15 +101,8 @@ public class BrowseGigsScreen extends Screen {
         keywordField.setOnAction(e -> search.fire());
         HBox.setHgrow(keywordField, Priority.ALWAYS);
         var searchRow = new HBox(8, keywordField, search);
-        var title = new Label("Browse gigs");
-        var kicker = new Label("STUDENT OPPORTUNITIES");
-        kicker.getStyleClass().add("page-kicker");
-        title.getStyleClass().add("market-title");
-        var intro = new Label("Discover projects that match your portfolio skills.");
-        intro.getStyleClass().add("market-intro");
-        intro.setWrapText(true);
-        var mast = new VBox(9, kicker, title, intro, searchRow);
-        mast.getStyleClass().add("market-mast");
+        var mast = new VBox(9, DeskLayout.text("Browse gigs", "page-title"), skillsLine, searchRow);
+
         VBox.setMargin(searchRow, new Insets(6,0,0,0));
 
         var filters = new javafx.scene.control.ToggleButton("Filters");
@@ -128,12 +126,12 @@ public class BrowseGigsScreen extends Screen {
         portfolio.setOnAction(e -> nav.go(new ProfileScreen(nav, config)));
         var tools = new FlowPane(8, 8, filters, sortBox, portfolio);
         resultCount.getStyleClass().add("market-count");
-        return new VBox(14, mast, tools, options, resultCount, cards);
+        brief.getChildren().add(DeskLayout.text("Select a gig to read the brief.", "muted"));
+        return new VBox(14, mast, tools, options, resultCount, DeskLayout.columns(cards, brief, 54, 660));
     }
 
     private Label heading(String text) {
-        var label = new Label(text);
-        label.getStyleClass().add("section-title");
+        var label = DeskLayout.text(text, "section-title");
         return label;
     }
 
@@ -143,84 +141,62 @@ public class BrowseGigsScreen extends Screen {
         return new VBox(3, label, control);
     }
 
-    private void loadBrowse() {
-        render(config.gigs().browseGigs());
-    }
-
     private void loadSearch() {
+        if (!ready) return;
+        var minimum = parseDecimal(budgetMinField.getText());
+        var maximum = parseDecimal(budgetMaxField.getText());
+        if (minimum != null && maximum != null && minimum.compareTo(maximum) > 0) {
+            nav.error("Minimum budget must be less than or equal to maximum budget.");
+            return;
+        }
         render(config.gigs().searchGigs(emptyToNull(keywordField.getText()), emptyToNull(categoryField.getText()),
-                parseDecimal(budgetMinField.getText()), parseDecimal(budgetMaxField.getText()), sortBox.getValue()));
+                minimum, maximum, sortBox.getValue()));
     }
 
     private void render(List<GigDetails> gigs) {
         cards.getChildren().clear();
         resultCount.setText(gigs.isEmpty() ? "No matching gigs. Try changing your filters."
                 : gigs.size() + (gigs.size() == 1 ? " project found" : " projects found"));
+        brief.getChildren().setAll(heading("Project brief"));
+        if (gigs.isEmpty()) {
+            brief.getChildren().add(DeskLayout.text("Select a gig to read the brief.", "muted"));
+            return;
+        }
+        var group = new javafx.scene.control.ToggleGroup();
         for (var gig : gigs) {
-            var art = new gigverse.ui.ProjectArt(gigverse.ui.ProjectArt.forCategory(gig.category()), 168);
-            var category = new Label(gig.category());
-            category.getStyleClass().add("market-category");
-            var cover = new javafx.scene.layout.StackPane(art, category);
-            javafx.scene.layout.StackPane.setAlignment(category, javafx.geometry.Pos.BOTTOM_LEFT);
-            javafx.scene.layout.StackPane.setMargin(category, new Insets(10));
-            var clip = new javafx.scene.shape.Rectangle();
-            clip.widthProperty().bind(cover.widthProperty());
-            clip.heightProperty().bind(cover.heightProperty());
-            clip.setArcWidth(16); clip.setArcHeight(16);
-            cover.setClip(clip);
-            var title = heading(gig.title());
-            title.setWrapText(true);
-            title.setMinHeight(48);
-            var client = new Label("Posted by " + gig.clientName());
-            client.getStyleClass().add("muted");
-            var due = new Label("Due " + gig.deadline().format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ENGLISH)));
-            due.getStyleClass().add("muted");
-            var number = java.text.NumberFormat.getNumberInstance(java.util.Locale.UK);
-            var budget = heading(number.format(gig.budgetMin()) + " – " + number.format(gig.budgetMax()));
-            var open = new Button("View brief");
-            open.getStyleClass().add("secondary");
-            open.setOnAction(e -> run(() -> showProject(config.gigs().selectGig(gig.gigId()))));
-            var footer = new FlowPane(12, 6, new VBox(2, new Label("Project budget"), budget), open);
-            footer.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-            var info = new VBox(7, client, title, due, new javafx.scene.control.Separator(), footer);
-            info.getStyleClass().add("card-copy");
-            var card = new VBox(cover, info);
-            card.prefWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> {
-                double width = cards.getWidth();
-                int columns = Math.max(1, (int)((width + 12) / 268));
-                return Math.max(200, Math.min(430, Math.floor((width - 12 * (columns - 1)) / columns)));
-            }, cards.widthProperty()));
-            card.getStyleClass().add("project-card");
+            var select = new javafx.scene.control.RadioButton();
+            select.setToggleGroup(group);
+            select.setAccessibleText(gig.title());
+            var card = DeskLayout.choice(select, gig.title(), DeskLayout.text(gig.clientName() + "   ·   " + gig.category(), "muted"),
+                    DeskLayout.text(gig.description(), "page-copy"),
+                    DeskLayout.text(String.join("   ·   ", gig.requiredSkills()), "category-label"),
+                    DeskLayout.text(DeskLayout.money(gig.budgetMin()) + " to " + DeskLayout.money(gig.budgetMax())
+                            + "   /   Due " + gig.deadline(), "field-caption"));
+            select.selectedProperty().addListener((obs, old, chosen) -> {
+                if (chosen) showProject(gig);
+            });
             cards.getChildren().add(card);
+            if (group.getSelectedToggle() == null) select.setSelected(true);
         }
     }
 
     private void showProject(GigDetails gig) {
-        var art = new gigverse.ui.ProjectArt(gigverse.ui.ProjectArt.forCategory(gig.category()), 150);
-        var description = new TextArea(gig.description());
-        description.setEditable(false);
-        description.setWrapText(true);
-        description.setPrefRowCount(4);
-        String skills = String.join(", ", gig.requiredSkills() == null ? java.util.Set.of() : gig.requiredSkills());
-        var meta = new Label("Project #" + gig.gigId() + "   ·   " + gig.category() + "   ·   " + gig.status());
-        var client = new Label("Client   " + gig.clientName() + "   ·   Rating " + gig.clientAverageRating()
-                + "   ·   Cancellations " + gig.clientCancellationCount());
-        client.setWrapText(true);
-        var terms = heading("Budget  " + gig.budgetMin() + " – " + gig.budgetMax());
-        var skillLabel = new Label("Skills   " + (skills.isEmpty() ? "None specified" : skills));
-        skillLabel.setWrapText(true);
-        var bid = new Button("Place bid");
-        bid.setOnAction(e -> {
-            ((javafx.stage.Stage)bid.getScene().getWindow()).close();
+        long matches = gig.requiredSkills().stream().filter(skills::contains).count();
+        var bid = new Button("Place a bid");
+        bid.setMaxWidth(Double.MAX_VALUE);
+        bid.setOnAction(e -> run(() -> {
+            config.gigs().selectGig(gig.gigId());
             nav.go(new BidScreen(nav, config, gig.gigId()));
-        });
-        var content = new VBox(8, art, meta, terms, new Label("Due   " + gig.deadline()), client,
-                skillLabel, heading("Project brief"), description, bid);
-        content.setPrefWidth(480);
-        var scroll = new javafx.scene.control.ScrollPane(content);
-        scroll.setFitToWidth(true);
-        scroll.setPrefViewportHeight(Math.min(495, javafx.stage.Screen.getPrimary().getVisualBounds().getHeight() - 150));
-        nav.showReport(gig.title(), scroll);
+        }));
+        brief.getChildren().setAll(heading(gig.title()), DeskLayout.text(gig.status().toString(), "status-pill"),
+                DeskLayout.text(gig.clientName() + "   ·   " + gig.clientAverageRating() + " rating   /   "
+                        + gig.clientCancellationCount() + " cancellations", "muted"), new javafx.scene.control.Separator(),
+                heading("The brief"), DeskLayout.text(gig.description(), "page-copy"),
+                DeskLayout.text("Budget", "field-caption"), heading(DeskLayout.money(gig.budgetMin()) + " to " + DeskLayout.money(gig.budgetMax())),
+                DeskLayout.text("Bids so far   " + gig.bidCount(), "page-copy"),
+                DeskLayout.text("Delivery deadline   " + gig.deadline(), "page-copy"),
+                DeskLayout.text("Your skill match   " + matches + " of " + gig.requiredSkills().size(), "page-copy"),
+                bid, DeskLayout.text("One bid per student on each gig.", "muted"));
     }
 
     private BigDecimal parseDecimal(String value) {
